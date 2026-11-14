@@ -1,0 +1,110 @@
+
+const { getDatabase } = require('../config/database');
+
+const COLLECTION = 'inventory';
+
+// Retrieve all inventory items
+async function getAllItems() {
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
+    return await collection.find({}).toArray();
+}
+
+// Retrieve an inventory item by its integer ID
+async function getItemById(id) {
+    const numericId = Number(id);
+
+    if (!Number.isInteger(numericId)) {
+        throw new Error('Invalid inventory item ID');
+    }
+
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
+    return await collection.findOne({ id: numericId });
+}
+
+// Create a new inventory item
+async function createItem(itemData) {
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+    const counters = db.collection('counters');
+
+    // Generate the next sequential inventory ID
+    const counter = await counters.findOneAndUpdate(
+        { _id: 'inventoryId' },
+        { $inc: { sequence: 1 } },
+        {
+            upsert: true,
+            returnDocument: 'after'
+        }
+    );
+
+    const newItem = {
+        id: counter.sequence,
+        name: itemData.name.trim(),
+        quantity: itemData.quantity,
+        date: itemData.date || new Date().toISOString(),
+        description: itemData.description || ''
+    };
+
+    await collection.insertOne(newItem);
+
+    return newItem;
+}
+
+
+// Update an existing inventory item
+async function updateItem(id, itemData) {
+    const numericId = Number(id);
+
+    if (!Number.isInteger(numericId)) {
+        throw new Error('Invalid inventory item ID');
+    }
+
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
+    const updatedItem = await collection.findOneAndUpdate(
+        { id: numericId },
+        {
+            $set: {
+                name: itemData.name.trim(),
+                quantity: itemData.quantity,
+                date: itemData.date,
+                description: itemData.description
+            }
+        },
+        { returnDocument: 'after' }
+    );
+
+    return updatedItem;
+}
+
+
+async function deleteItem(id) {
+    const numericId = Number(id);
+
+    if (!Number.isInteger(numericId)) {
+        throw new Error('Invalid inventory item ID');
+    }
+
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
+    const result = await collection.deleteOne({
+        id: numericId
+    });
+
+    return result.deletedCount > 0;
+}
+
+///CRUD Exports
+module.exports = {
+    getAllItems,
+    getItemById,
+    createItem,
+    updateItem,
+    deleteItem
+};
