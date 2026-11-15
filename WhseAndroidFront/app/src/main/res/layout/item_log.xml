@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/customSurfaceColor"
+    android:orientation="horizontal"
+    android:padding="8dp">
+    <TextView android:id="@+id/logItemName" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="0.8" android:text="Item" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
+    <TextView android:id="@+id/logEvent" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="0.8" android:text="CREATED" android:textAlignment="center" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
+    <TextView android:id="@+id/logQty" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="0.3" android:text="10" android:textAlignment="center" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
+    <TextView android:id="@+id/logUser" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="0.6" android:text="Admin" android:textAlignment="center" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
+    <TextView android:id="@+id/logTime" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.2" android:text="2024-01-01 12:00" android:textAlignment="center" android:textColor="?android:attr/textColorSecondary" android:textSize="11sp" />
+</LinearLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Custom theme attributes for surface colors -->
+    <attr name="customBackgroundColor" format="color" />
+    <attr name="customSurfaceColor" format="color" />
+    <attr name="customHeaderColor" format="color" />
+</resources>

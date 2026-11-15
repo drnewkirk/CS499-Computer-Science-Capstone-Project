@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_sms_settings"
+        android:title="@string/menu_sms_settings"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_reports"
+        android:title="@string/menu_reports"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_admin"
+        android:title="@string/menu_admin_panel"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_about"
+        android:title="@string/menu_about"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_logout"
+        android:title="@string/menu_logout"
+        app:showAsAction="never" />
+</menu>

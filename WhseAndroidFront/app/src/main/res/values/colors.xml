@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Palette: Main identity colors used for primary branding, buttons, and top bars -->
+    <color name="brand_purple">#673AB7</color>
+    <color name="brand_magenta">#9C27B0</color>
+    <color name="brand_dark_purple">#2D2639</color>
+
+    <!-- UI Component Colors: Used for backgrounds, cards, and headers -->
+    <color name="surface_light">#F8F9FA</color>
+    <color name="surface_grey">#E9ECEF</color>
+
+    <!-- Legacy/Material Palette: Kept for specific theme references -->
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

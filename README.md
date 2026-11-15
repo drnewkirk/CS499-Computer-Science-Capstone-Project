@@ -1,2 +1,60 @@
 # CS499-Computer-Science-Capstone-Project
 Application showcasing culmination of skills aquired in SNHU Bachelor of Computer Science program
+
+
+## References
+
+The following documentation and resources were consulted during the development of the Warehouse Inventory Management System, including the Android application, REST API, database integration, and supporting infrastructure.
+
+### Android Development
+
+1. Android Developers. (n.d.). *Connect to the network.* https://developer.android.com/develop/connectivity/network-ops/connecting
+
+2. Android Developers. (n.d.). *ListAdapter.* https://developer.android.com/reference/androidx/recyclerview/widget/ListAdapter
+
+3. Android Developers. (n.d.). *RecyclerView.* https://developer.android.com/develop/ui/views/layout/recyclerview
+
+4. Android Developers. (n.d.). *Network security configuration.* https://developer.android.com/privacy-and-security/security-config
+
+5. Android Developers. (n.d.). *Manifest.permission.* https://developer.android.com/reference/android/Manifest.permission
+
+### Retrofit and JSON Serialization
+
+6. Square, Inc. (n.d.). *Retrofit: A type-safe HTTP client for Android and Java.* https://square.github.io/retrofit/
+
+7. Square, Inc. (n.d.). *Retrofit API documentation: Retrofit.Builder.* https://square.github.io/retrofit/2.x/retrofit/retrofit2/Retrofit.Builder.html
+
+8. Square, Inc. (n.d.). *Retrofit API documentation: HTTP annotations.* https://square.github.io/retrofit/2.x/retrofit/retrofit2/http/package-summary.html
+
+9. Square, Inc. (n.d.). *Retrofit API documentation: Call.* https://square.github.io/retrofit/2.x/retrofit/retrofit2/Call.html
+
+10. Square, Inc. (n.d.). *Gson converter for Retrofit.* https://github.com/square/retrofit/tree/trunk/retrofit-converters/gson
+
+11. Google. (n.d.). *Gson: A Java serialization/deserialization library.* https://github.com/google/gson
+
+### Node.js and Express
+
+12. OpenJS Foundation. (n.d.). *Node.js documentation.* https://nodejs.org/docs/latest/api/
+
+13. Express.js. (n.d.). *Express documentation.* https://expressjs.com/
+
+14. Express.js. (n.d.). *Routing.* https://expressjs.com/en/guide/routing/
+
+15. Express.js. (n.d.). *Using middleware.* https://expressjs.com/en/guide/using-middleware/
+
+16. Express.js. (n.d.). *Database integration.* https://expressjs.com/en/guide/database-integration/
+
+### MongoDB
+
+17. MongoDB, Inc. (n.d.). *MongoDB Node.js Driver documentation.* https://www.mongodb.com/docs/drivers/node/current/
+
+18. MongoDB, Inc. (n.d.). *MongoDB Node.js Driver: CRUD operations.* https://www.mongodb.com/docs/drivers/node/current/crud/
+
+19. MongoDB, Inc. (n.d.). *MongoDB manual.* https://www.mongodb.com/docs/manual/
+
+### Containerization and Development Environment
+
+20. Docker, Inc. (n.d.). *Docker Compose documentation.* https://docs.docker.com/compose/
+
+21. Docker, Inc. (n.d.). *Docker documentation.* https://docs.docker.com/
+
