@@ -1,15 +1,17 @@
+
 package com.example.warehouseinventory;
 
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.os.Bundle;
 import android.telephony.SmsManager;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.WindowManager;
 import android.widget.Toast;
+
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -19,10 +21,11 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import android.view.WindowManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import java.util.ArrayList;
+//importing newly created repo that handles db requests
+import com.example.warehouseinventory.data.InventoryRepository;
+
 import java.util.List;
 
 // Main dashboard activity that displays the inventory list and provides navigation to other app features.
@@ -31,30 +34,36 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
 
     private DatabaseHelper dbHelper;
     private InventoryAdapter adapter;
+    private InventoryRepository inventoryRepository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // Enable edge-to-edge support for modern UI rendering
-        // Citation: https://developer.android.com/develop/ui/views/layout/edge-to-edge
         EdgeToEdge.enable(this);
-        
+
         // Ensure content avoids being obscured by display cutouts (notches)
-        getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        
+        getWindow().getAttributes().layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Initialize database access helper
+        // Initialize database helper for local audit logging
         dbHelper = new DatabaseHelper(this);
+
+        // Initialize repository for communicating with the inventory API
+        inventoryRepository = new InventoryRepository();
 
         // Setup the Toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
         // Adjust layout padding to account for system bars
-        // Citation: https://developer.android.com/develop/ui/views/layout/sw-insets
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainAppBarLayout), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets systemBars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() |
+                            WindowInsetsCompat.Type.displayCutout()
+            );
             v.setPadding(0, systemBars.top, 0, 0);
             return insets;
         });
@@ -93,7 +102,7 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
     public boolean onPrepareOptionsMenu(Menu menu) {
         SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
         String role = prefs.getString("user_role", "user");
-        
+
         MenuItem reportsItem = menu.findItem(R.id.action_reports);
         if (reportsItem != null) {
             // Only non-standard users can view reports
@@ -105,6 +114,7 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
             // Only admins can view user management
             adminItem.setVisible("admin".equals(role));
         }
+
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -112,6 +122,7 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
+
         if (id == R.id.action_sms_settings) {
             startActivity(new Intent(this, SmsSettingsActivity.class));
             return true;
@@ -128,6 +139,7 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
             logout();
             return true;
         }
+
         return super.onOptionsItemSelected(item);
     }
 
@@ -135,9 +147,12 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
     private void logout() {
         SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
         prefs.edit().clear().apply();
+
         Intent intent = new Intent(this, LoginActivity.class);
+
         // Clear task stack to prevent going back to dashboard after logout
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
         startActivity(intent);
         finish();
     }
@@ -145,26 +160,33 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
     @Override
     protected void onResume() {
         super.onResume();
+
         // Refresh inventory data whenever the activity becomes active
         loadInventoryData();
     }
 
-    // Queries the database for all inventory items and updates the list adapter
+    // Retrieves inventory from the API and updates the list adapter
     private void loadInventoryData() {
-        List<InventoryItem> inventoryList = new ArrayList<>();
-        Cursor cursor = dbHelper.getAllItems();
-        if (cursor != null && cursor.moveToFirst()) {
-            do {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ITEM_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ITEM_NAME));
-                int qty = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ITEM_QTY));
-                String date = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ITEM_DATE));
-                String desc = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ITEM_DESCRIPTION));
-                inventoryList.add(new InventoryItem(id, name, qty, date, desc));
-            } while (cursor.moveToNext());
-            cursor.close();
-        }
-        adapter.submitList(inventoryList);
+        inventoryRepository.getAllItems(
+                new InventoryRepository.InventoryCallback<List<InventoryItem>>() {
+
+                    @Override
+                    public void onSuccess(List<InventoryItem> inventoryList) {
+                        adapter.submitList(inventoryList);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (!isFinishing() && !isDestroyed()) {
+                            Toast.makeText(
+                                    MainActivity.this,
+                                    "Unable to load inventory: " + message,
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+                }
+        );
     }
 
     // Callback for delete button click in the list
@@ -177,26 +199,62 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
                 .setTitle(R.string.confirm_delete_title)
                 .setMessage(getString(R.string.confirm_delete_msg, item.getName()))
                 .setPositiveButton(R.string.action_yes, (dialog, which) -> {
-                    // Remove from database
-                    if (dbHelper.deleteItem(item.getId())) {
-                        // Log the deletion event
-                        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-                        String user = prefs.getString("current_user", "unknown");
-                        dbHelper.addLog(item.getName(), "DELETED", item.getQuantity(), user);
 
-                        // Refresh display
-                        loadInventoryData();
-                        Toast.makeText(this, R.string.msg_item_deleted, Toast.LENGTH_SHORT).show();
-                    }
+                    // Send delete request to the API
+                    inventoryRepository.deleteItem(
+                            item.getId(),
+                            new InventoryRepository.InventoryCallback<Void>() {
+
+                                @Override
+                                public void onSuccess(Void result) {
+
+                                    // Log the deletion after the API confirms success
+                                    SharedPreferences prefs = getSharedPreferences(
+                                            "app_prefs",
+                                            MODE_PRIVATE
+                                    );
+
+                                    String user = prefs.getString(
+                                            "current_user",
+                                            "unknown"
+                                    );
+
+                                    dbHelper.addLog(
+                                            item.getName(),
+                                            "DELETED",
+                                            item.getQuantity(),
+                                            user
+                                    );
+
+                                    // Refresh inventory from the API
+                                    loadInventoryData();
+
+                                    Toast.makeText(
+                                            MainActivity.this,
+                                            R.string.msg_item_deleted,
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+                                }
+
+                                @Override
+                                public void onError(String message) {
+                                    Toast.makeText(
+                                            MainActivity.this,
+                                            "Unable to delete item: " + message,
+                                            Toast.LENGTH_LONG
+                                    ).show();
+                                }
+                            }
+                    );
                 })
                 .setNegativeButton(R.string.action_no, null)
                 .show();
     }
-
     // Callback for clicking an item to view its details
     @Override
     public void onItemClick(int position) {
         InventoryItem item = adapter.getCurrentList().get(position);
+
         SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
         boolean canDelete = prefs.getBoolean("can_delete", false);
 
@@ -208,6 +266,7 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
         intent.putExtra("item_date", item.getDate());
         intent.putExtra("item_desc", item.getDescription());
         intent.putExtra("can_delete", canDelete);
+
         startActivity(intent);
     }
 
@@ -216,6 +275,7 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
     public void onIncreaseQty(int position) {
         InventoryItem item = adapter.getCurrentList().get(position);
         int newQty = item.getQuantity() + 1;
+
         updateItemQty(item, newQty);
     }
 
@@ -223,43 +283,89 @@ public class MainActivity extends AppCompatActivity implements InventoryAdapter.
     @Override
     public void onDecreaseQty(int position) {
         InventoryItem item = adapter.getCurrentList().get(position);
+
         if (item.getQuantity() > 0) {
             int newQty = item.getQuantity() - 1;
             updateItemQty(item, newQty);
         }
     }
 
-    // Helper to update quantity in database, log the event, and check for alerts
+    // Updates item quantity through the API and records the change
     private void updateItemQty(InventoryItem item, int newQty) {
-        if (dbHelper.updateItem(item.getId(), item.getName(), newQty, item.getDate(), item.getDescription())) {
-            // Audit logging
-            SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-            String user = prefs.getString("current_user", "unknown");
-            dbHelper.addLog(item.getName(), "ADJUSTED", newQty, user);
 
-            // Trigger SMS alert if below threshold
-            if (newQty < 5) {
-                checkAndSendSmsAlert(item.getName(), newQty);
-            }
+        // Create an updated item using the existing item information
+        InventoryItem updatedItem = new InventoryItem(
+                item.getId(),
+                item.getName(),
+                newQty,
+                item.getDate(),
+                item.getDescription()
+        );
 
-            // Refresh UI
-            loadInventoryData();
-        }
+        // Send the updated item to the API
+        inventoryRepository.updateItem(
+                item.getId(),
+                updatedItem,
+                new InventoryRepository.InventoryCallback<InventoryItem>() {
+
+                    @Override
+                    public void onSuccess(InventoryItem result) {
+
+                        // Record the quantity change in the local audit log
+                        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+                        String user = prefs.getString("current_user", "unknown");
+
+                        dbHelper.addLog(
+                                item.getName(),
+                                "ADJUSTED",
+                                newQty,
+                                user
+                        );
+
+                        // Trigger SMS alert if below threshold
+                        if (newQty < 5) {
+                            checkAndSendSmsAlert(item.getName(), newQty);
+                        }
+
+                        // Refresh inventory using the updated data from the API
+                        loadInventoryData();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        Toast.makeText(
+                                MainActivity.this,
+                                "Unable to update quantity: " + message,
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                }
+        );
     }
 
     // Performs checks for SMS permission and sends alert if enabled
     private void checkAndSendSmsAlert(String name, int qty) {
         SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
         boolean enabled = prefs.getBoolean("sms_enabled", false);
-        // Citation: https://developer.android.com/training/permissions/requesting
-        if (enabled && ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
+
+        if (enabled && ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.SEND_SMS
+        ) == PackageManager.PERMISSION_GRANTED) {
+
             try {
-                // Citation: https://developer.android.com/reference/android/telephony/SmsManager
                 SmsManager smsManager = getSystemService(SmsManager.class);
                 String msg = getString(R.string.sms_low_stock_msg, name, qty);
+
                 // TODO: Adjust when custom number functionality implemented
                 smsManager.sendTextMessage("5551234", null, msg, null, null);
-                Toast.makeText(this, R.string.msg_sms_alert_sent, Toast.LENGTH_SHORT).show();
+
+                Toast.makeText(
+                        this,
+                        R.string.msg_sms_alert_sent,
+                        Toast.LENGTH_SHORT
+                ).show();
+
             } catch (Exception e) {
                 // Ignore failures
             }
