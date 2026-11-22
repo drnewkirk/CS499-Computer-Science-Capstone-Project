@@ -28,6 +28,15 @@
                 android:background="@color/brand_dark_purple"
                 app:title="@string/main_title"
                 app:titleTextColor="#FFFFFF" />
+
+            <androidx.appcompat.widget.SearchView
+                android:id="@+id/inventorySearchView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:queryHint="Search inventory..."
+                android:iconifiedByDefault="false"
+                android:background="?attr/customHeaderColor" />
+
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
