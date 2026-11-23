@@ -1,4 +1,5 @@
 # CS499-Computer-Science-Capstone-Project
+https://github.com/drnewkirk/CS499-Computer-Science-Capstone-Project
 Application showcasing culmination of skills aquired in SNHU Bachelor of Computer Science program
 
 
@@ -57,4 +58,16 @@ The following documentation and resources were consulted during the development 
 20. Docker, Inc. (n.d.). *Docker Compose documentation.* https://docs.docker.com/compose/
 
 21. Docker, Inc. (n.d.). *Docker documentation.* https://docs.docker.com/
+
+### Algorithms and Data Structures
+
+22. Oracle. (n.d.). *List (Java Platform SE 17).* https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html
+
+23. Oracle. (n.d.). *String (Java Platform SE 17).* https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html
+
+24. Oracle. (n.d.). *Locale (Java Platform SE 17).* https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Locale.html
+
+25. Oracle. (n.d.). *System.nanoTime (Java Platform SE 17).* https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html#nanoTime()
+
+26. JUnit. (n.d.). *JUnit 4.* https://junit.org/junit4/
 
