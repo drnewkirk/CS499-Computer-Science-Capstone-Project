@@ -68,6 +68,9 @@ public class MainActivity extends AppCompatActivity
         dbHelper = new DatabaseHelper(this);
         inventoryRepository = new InventoryRepository();
 
+        // TEMPORARY: Simulate an expired authentication session.
+        //com.example.warehouseinventory.network.ApiClient.setInvalidTokenForTesting();
+
         // Configure the toolbar.
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -213,7 +216,7 @@ public class MainActivity extends AppCompatActivity
     // Retrieves inventory records from the API.
     private void loadInventoryData() {
         inventoryRepository.getAllItems(
-                new InventoryRepository.InventoryCallback<List<InventoryItem>>() {
+                new InventoryRepository.InventoryCallback<>() {
 
                     @Override
                     public void onSuccess(List<InventoryItem> inventoryList) {
@@ -252,50 +255,47 @@ public class MainActivity extends AppCompatActivity
         new AlertDialog.Builder(this)
                 .setTitle(R.string.confirm_delete_title)
                 .setMessage(getString(R.string.confirm_delete_msg, item.getName()))
-                .setPositiveButton(R.string.action_yes, (dialog, which) -> {
+                .setPositiveButton(R.string.action_yes, (dialog, which) -> inventoryRepository.deleteItem(
+                        item.getId(),
+                        new InventoryRepository.InventoryCallback<>() {
 
-                    inventoryRepository.deleteItem(
-                            item.getId(),
-                            new InventoryRepository.InventoryCallback<Void>() {
+                            @Override
+                            public void onSuccess(Void result) {
+                                SharedPreferences prefs =
+                                        getSharedPreferences("app_prefs", MODE_PRIVATE);
 
-                                @Override
-                                public void onSuccess(Void result) {
-                                    SharedPreferences prefs =
-                                            getSharedPreferences("app_prefs", MODE_PRIVATE);
+                                String user = prefs.getString(
+                                        "current_user",
+                                        "unknown"
+                                );
 
-                                    String user = prefs.getString(
-                                            "current_user",
-                                            "unknown"
-                                    );
+                                // Record the deletion after API confirmation.
+                                dbHelper.addLog(
+                                        item.getName(),
+                                        "DELETED",
+                                        item.getQuantity(),
+                                        user
+                                );
 
-                                    // Record the deletion after API confirmation.
-                                    dbHelper.addLog(
-                                            item.getName(),
-                                            "DELETED",
-                                            item.getQuantity(),
-                                            user
-                                    );
+                                loadInventoryData();
 
-                                    loadInventoryData();
-
-                                    Toast.makeText(
-                                            MainActivity.this,
-                                            R.string.msg_item_deleted,
-                                            Toast.LENGTH_SHORT
-                                    ).show();
-                                }
-
-                                @Override
-                                public void onError(String message) {
-                                    Toast.makeText(
-                                            MainActivity.this,
-                                            "Unable to delete item: " + message,
-                                            Toast.LENGTH_LONG
-                                    ).show();
-                                }
+                                Toast.makeText(
+                                        MainActivity.this,
+                                        R.string.msg_item_deleted,
+                                        Toast.LENGTH_SHORT
+                                ).show();
                             }
-                    );
-                })
+
+                            @Override
+                            public void onError(String message) {
+                                Toast.makeText(
+                                        MainActivity.this,
+                                        "Unable to delete item: " + message,
+                                        Toast.LENGTH_LONG
+                                ).show();
+                            }
+                        }
+                ))
                 .setNegativeButton(R.string.action_no, null)
                 .show();
     }
@@ -319,41 +319,33 @@ public class MainActivity extends AppCompatActivity
         startActivity(intent);
     }
 
+
     // Increases the selected item's quantity.
     @Override
     public void onIncreaseQty(int position) {
         InventoryItem item = adapter.getCurrentList().get(position);
-        updateItemQty(item, item.getQuantity() + 1);
+        updateItemQty(item, 1);
     }
 
-    // Decreases the selected item's quantity when above zero.
+    // Decreases the selected item's quantity.
     @Override
     public void onDecreaseQty(int position) {
         InventoryItem item = adapter.getCurrentList().get(position);
-
-        if (item.getQuantity() > 0) {
-            updateItemQty(item, item.getQuantity() - 1);
-        }
+        updateItemQty(item, -1);
     }
 
-    // Updates item quantity through the API and records the change.
-    private void updateItemQty(InventoryItem item, int newQty) {
+    // Adjusts quantity through the atomic API and records the change.
+    private void updateItemQty(InventoryItem item, int adjustment) {
 
-        InventoryItem updatedItem = new InventoryItem(
+        inventoryRepository.adjustQuantity(
                 item.getId(),
-                item.getName(),
-                newQty,
-                item.getDate(),
-                item.getDescription()
-        );
-
-        inventoryRepository.updateItem(
-                item.getId(),
-                updatedItem,
-                new InventoryRepository.InventoryCallback<InventoryItem>() {
+                adjustment,
+                new InventoryRepository.InventoryCallback<>() {
 
                     @Override
                     public void onSuccess(InventoryItem result) {
+                        int newQty = result.getQuantity();
+
                         SharedPreferences prefs =
                                 getSharedPreferences("app_prefs", MODE_PRIVATE);
 
@@ -385,6 +377,7 @@ public class MainActivity extends AppCompatActivity
                 }
         );
     }
+
 
     // Sends a low-stock SMS alert when the feature is enabled and permitted.
     private void checkAndSendSmsAlert(String name, int qty) {

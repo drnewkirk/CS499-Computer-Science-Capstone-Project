@@ -36,7 +36,6 @@ public class ItemDetailActivity extends AppCompatActivity {
     private int itemQty;
 
     private TextView qtyText;
-    private boolean canDelete;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -80,7 +79,7 @@ public class ItemDetailActivity extends AppCompatActivity {
         itemQty = getIntent().getIntExtra("item_qty", 0);
         itemDate = getIntent().getStringExtra("item_date");
         itemDesc = getIntent().getStringExtra("item_desc");
-        canDelete = getIntent().getBooleanExtra("can_delete", false);
+        boolean canDelete = getIntent().getBooleanExtra("can_delete", false);
 
         // Initialize UI component references
         TextView nameText = findViewById(R.id.detailName);
@@ -103,11 +102,10 @@ public class ItemDetailActivity extends AppCompatActivity {
         qtyText.setText(String.valueOf(itemQty));
 
         // Setup quantity adjustment listeners
-        decBtn.setOnClickListener(v -> {
-            if (itemQty > 0) {
-                updateQty(itemQty - 1);
-            }
-        });
+        // Setup quantity adjustment listeners
+        decBtn.setOnClickListener(v -> adjustQty(-1));
+
+        incBtn.setOnClickListener(v -> adjustQty(1));
 
         incBtn.setOnClickListener(v -> updateQty(itemQty + 1));
 
@@ -163,6 +161,54 @@ public class ItemDetailActivity extends AppCompatActivity {
         }
     }
 
+
+    // Adjusts inventory quantity through the atomic API endpoint.
+    private void adjustQty(int adjustment) {
+
+        inventoryRepository.adjustQuantity(
+                itemId,
+                adjustment,
+                new InventoryRepository.InventoryCallback<>() {
+
+                    @Override
+                    public void onSuccess(InventoryItem result) {
+                        itemQty = result.getQuantity();
+                        qtyText.setText(String.valueOf(itemQty));
+
+                        SharedPreferences prefs = getSharedPreferences(
+                                "app_prefs",
+                                MODE_PRIVATE
+                        );
+
+                        String user = prefs.getString("current_user", "unknown");
+
+                        // Record the adjustment in the local audit log.
+                        dbHelper.addLog(
+                                itemName,
+                                "ADJUSTED",
+                                itemQty,
+                                user
+                        );
+
+                        if (itemQty < 5) {
+                            checkAndSendSmsAlert(itemName, itemQty);
+                        }
+
+                        updateLastActivity();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        Toast.makeText(
+                                ItemDetailActivity.this,
+                                "Unable to update quantity: " + message,
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                }
+        );
+    }
+
     // Updates the item quantity through the API and records the change
     private void updateQty(int newQty) {
 
@@ -189,7 +235,7 @@ public class ItemDetailActivity extends AppCompatActivity {
         inventoryRepository.updateItem(
                 itemId,
                 updatedItem,
-                new InventoryRepository.InventoryCallback<InventoryItem>() {
+                new InventoryRepository.InventoryCallback<>() {
 
                     @Override
                     public void onSuccess(InventoryItem result) {
@@ -276,7 +322,7 @@ public class ItemDetailActivity extends AppCompatActivity {
                     // Send delete request to the API
                     inventoryRepository.deleteItem(
                             itemId,
-                            new InventoryRepository.InventoryCallback<Void>() {
+                            new InventoryRepository.InventoryCallback<>() {
 
                                 @Override
                                 public void onSuccess(Void result) {

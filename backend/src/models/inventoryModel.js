@@ -100,11 +100,43 @@ async function deleteItem(id) {
     return result.deletedCount > 0;
 }
 
+// Atomically adjusts inventory quantity in MongoDB
+async function adjustQuantity(id, adjustment) {
+    const numericId = Number(id);
+
+    if (!Number.isInteger(numericId)) {
+        throw new Error('Invalid inventory item ID');
+    }
+
+    if (!Number.isInteger(adjustment) || adjustment === 0) {
+        throw new Error('Adjustment must be a non-zero integer');
+    }
+
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
+    const filter = { id: numericId };
+
+    // Prevent stock from dropping below zero.
+    if (adjustment < 0) {
+        filter.quantity = { $gte: Math.abs(adjustment) };
+    }
+
+    const updatedItem = await collection.findOneAndUpdate(
+        filter,
+        { $inc: { quantity: adjustment } },
+        { returnDocument: 'after' }
+    );
+
+    return updatedItem;
+}
+
 ///CRUD Exports
 module.exports = {
     getAllItems,
     getItemById,
     createItem,
     updateItem,
+    adjustQuantity,
     deleteItem
 };

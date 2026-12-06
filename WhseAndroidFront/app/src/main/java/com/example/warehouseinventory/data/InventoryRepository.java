@@ -1,14 +1,23 @@
 package com.example.warehouseinventory.data;
 
+import androidx.annotation.NonNull;
+
 import com.example.warehouseinventory.InventoryItem;
 import com.example.warehouseinventory.network.ApiClient;
 import com.example.warehouseinventory.network.InventoryApiService;
 
 import java.util.List;
 
+//additional imports to allow for atomic adjustments
+
+import java.util.HashMap;
+import java.util.Map;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+
+
 
 public class InventoryRepository {
 
@@ -28,11 +37,11 @@ public class InventoryRepository {
     //new READ method for API
     public void getAllItems(InventoryCallback<List<InventoryItem>> callback) {
 
-        apiService.getAllItems().enqueue(new Callback<List<InventoryItem>>() {
+        apiService.getAllItems().enqueue(new Callback<>() {
             @Override
             public void onResponse(
-                    Call<List<InventoryItem>> call,
-                    Response<List<InventoryItem>> response) {
+                    @NonNull Call<List<InventoryItem>> call,
+                    @NonNull Response<List<InventoryItem>> response) {
 
                 if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
@@ -44,8 +53,8 @@ public class InventoryRepository {
 
             @Override
             public void onFailure(
-                    Call<List<InventoryItem>> call,
-                    Throwable throwable) {
+                    @NonNull Call<List<InventoryItem>> call,
+                    @NonNull Throwable throwable) {
 
                 callback.onError(
                         throwable.getMessage() != null
@@ -58,9 +67,9 @@ public class InventoryRepository {
 
     //new CREATE method for API
     public void createItem(InventoryItem item, InventoryCallback<InventoryItem> callback) {
-        apiService.createItem(item).enqueue(new Callback<InventoryItem>() {
+        apiService.createItem(item).enqueue(new Callback<>() {
             @Override
-            public void onResponse(Call<InventoryItem> call, Response<InventoryItem> response) {
+            public void onResponse(@NonNull Call<InventoryItem> call, @NonNull Response<InventoryItem> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
                 } else {
@@ -69,7 +78,7 @@ public class InventoryRepository {
             }
 
             @Override
-            public void onFailure(Call<InventoryItem> call, Throwable throwable) {
+            public void onFailure(@NonNull Call<InventoryItem> call, @NonNull Throwable throwable) {
                 callback.onError(
                         throwable.getMessage() != null
                                 ? throwable.getMessage()
@@ -81,9 +90,9 @@ public class InventoryRepository {
 
     // UPDATES an existing inventory item through the API.
     public void updateItem(int id, InventoryItem item, InventoryCallback<InventoryItem> callback) {
-        apiService.updateItem(id, item).enqueue(new Callback<InventoryItem>() {
+        apiService.updateItem(id, item).enqueue(new Callback<>() {
             @Override
-            public void onResponse(Call<InventoryItem> call, Response<InventoryItem> response) {
+            public void onResponse(@NonNull Call<InventoryItem> call, @NonNull Response<InventoryItem> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
                 } else {
@@ -92,7 +101,7 @@ public class InventoryRepository {
             }
 
             @Override
-            public void onFailure(Call<InventoryItem> call, Throwable throwable) {
+            public void onFailure(@NonNull Call<InventoryItem> call, @NonNull Throwable throwable) {
                 callback.onError(
                         throwable.getMessage() != null
                                 ? throwable.getMessage()
@@ -102,12 +111,53 @@ public class InventoryRepository {
         });
     }
 
+    // Adjusts inventory quantity through the atomic API endpoint.
+    public void adjustQuantity(
+            int id,
+            int adjustment,
+            InventoryCallback<InventoryItem> callback) {
+
+        Map<String, Integer> request = new HashMap<>();
+        request.put("adjustment", adjustment);
+
+        apiService.adjustQuantity(id, request)
+                .enqueue(new Callback<>() {
+
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<InventoryItem> call,
+                            @NonNull Response<InventoryItem> response) {
+
+                        if (response.isSuccessful() && response.body() != null) {
+                            callback.onSuccess(response.body());
+                        } else {
+                            callback.onError(
+                                    "Unable to adjust inventory quantity. HTTP "
+                                            + response.code()
+                            );
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            @NonNull Call<InventoryItem> call,
+                            @NonNull Throwable throwable) {
+
+                        callback.onError(
+                                throwable.getMessage() != null
+                                        ? throwable.getMessage()
+                                        : "Unable to connect to the inventory server."
+                        );
+                    }
+                });
+    }
+
     // DELETEs an inventory item through the API.
     public void deleteItem(int id, InventoryCallback<Void> callback) {
-        apiService.deleteItem(id).enqueue(new Callback<Void>() {
+        apiService.deleteItem(id).enqueue(new Callback<>() {
 
             @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
                 if (response.isSuccessful()) {
                     callback.onSuccess(null);
                 } else {
@@ -118,7 +168,7 @@ public class InventoryRepository {
             }
 
             @Override
-            public void onFailure(Call<Void> call, Throwable throwable) {
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable throwable) {
                 callback.onError(
                         throwable.getMessage() != null
                                 ? throwable.getMessage()

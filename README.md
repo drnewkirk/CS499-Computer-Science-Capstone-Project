@@ -71,3 +71,21 @@ The following documentation and resources were consulted during the development 
 
 26. JUnit. (n.d.). *JUnit 4.* https://junit.org/junit4/
 
+### Authentication and Security
+
+27. Auth0. (n.d.). *JSON Web Token (JWT).* https://jwt.io/introduction
+
+28. Auth0. (n.d.). *node-jsonwebtoken: JSON Web Token implementation for Node.js.* https://github.com/auth0/node-jsonwebtoken
+
+29. dcodeIO. (n.d.). *bcrypt.js: Optimized bcrypt in JavaScript.* https://github.com/dcodeIO/bcrypt.js
+
+30. OWASP Foundation. (n.d.). *Password Storage Cheat Sheet.* https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+
+31. Internet Engineering Task Force. (2015). *RFC 7519: JSON Web Token (JWT).* https://www.rfc-editor.org/rfc/rfc7519
+
+32. Square, Inc. (n.d.). *OkHttp: Interceptors.* https://square.github.io/okhttp/features/interceptors/
+
+33. Android Developers. (n.d.). *Save simple data with SharedPreferences.* https://developer.android.com/training/data-storage/shared-preferences
+
+34. MongoDB, Inc. (n.d.). *Indexes.* https://www.mongodb.com/docs/drivers/node/current/indexes/
+

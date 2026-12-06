@@ -1,132 +1,200 @@
+
+/*
+ * LoginActivity.java
+ * Danny Newkirk
+ * SNHU CS-499
+ * Date: June 28, 2026
+ * Version: 1.0
+ *
+ * Description: Authenticates users through the backend API, stores
+ * JWT session information, and manages access to the inventory screen.
+ */
+
 package com.example.warehouseinventory;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.database.Cursor;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import android.view.WindowManager;
 
-// Activity responsible for user authentication and managing session entry.
-// Provides login validation, automatic session restoration, and navigation to registration.
+import com.example.warehouseinventory.network.ApiClient;
+import com.example.warehouseinventory.network.AuthApiService;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class LoginActivity extends AppCompatActivity {
 
-    private DatabaseHelper dbHelper;
     private EditText usernameInput, passwordInput;
+    private Button loginButton;
+
+    private AuthApiService authApiService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Enable edge-to-edge support for modern UI rendering
         EdgeToEdge.enable(this);
-        
-        // Ensure content avoids being obscured by display cutouts (notches)
-        getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        
+
+        getWindow().getAttributes().layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+
         super.onCreate(savedInstanceState);
 
-        // Initialize database helper to verify user credentials
-        dbHelper = new DatabaseHelper(this);
+        // Initialize the backend authentication service.
+        ApiClient.initialize(this);
+        authApiService = ApiClient.getAuthService();
 
-        // Session management: Check if a user is already logged in
+        // Restore an existing authenticated session.
         SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        if (prefs.contains("current_user")) {
-            String role = prefs.getString("user_role", "user");
-            
-            // Security requirement: Administrative sessions should not persist for safety
-            if ("admin".equals(role)) {
-                prefs.edit().clear().apply();
-            } else {
-                // For standard users, restore the session and skip the login screen
-                String currentUser = prefs.getString("current_user", "User");
-                Toast.makeText(this, getString(R.string.session_restored, currentUser), Toast.LENGTH_SHORT).show();
-                navigateToMain();
-                return;
-            }
+
+        String token = prefs.getString("auth_token", null);
+
+        if (token != null && !token.isEmpty()) {
+            String currentUser = prefs.getString("current_user", "User");
+
+            Toast.makeText(
+                    this,
+                    getString(R.string.session_restored, currentUser),
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            navigateToMain();
+            return;
         }
 
-        // Internal setup: Ensure at least one administrator account exists in the database
-        dbHelper.ensureAdminExists();
-
-        // Load the login screen layout
+        // Load the login screen.
         setContentView(R.layout.activity_login);
 
-        // Adjust layout padding to account for system bars (status/nav bars)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.loginCoordinator), (v, insets) -> {
-            Insets insetsToApply = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(0, insetsToApply.top, 0, 0);
-            return insets;
-        });
+        ViewCompat.setOnApplyWindowInsetsListener(
+                findViewById(R.id.loginCoordinator),
+                (v, insets) -> {
+                    Insets insetsToApply = insets.getInsets(
+                            WindowInsetsCompat.Type.systemBars()
+                                    | WindowInsetsCompat.Type.displayCutout()
+                    );
 
-        // Initialize UI component references
-        Button loginButton = findViewById(R.id.login);
-        Button registerButton = findViewById(R.id.register);
+                    v.setPadding(0, insetsToApply.top, 0, 0);
+                    return insets;
+                }
+        );
+
+        // Initialize UI components.
+        loginButton = findViewById(R.id.login);
         usernameInput = findViewById(R.id.username);
         passwordInput = findViewById(R.id.password);
 
-        // Logic for the login button click
-        loginButton.setOnClickListener(v -> {
-            String user = usernameInput.getText().toString().trim();
-            String pass = passwordInput.getText().toString().trim();
+        // Registration is no longer available through the Android app.
+        Button registerButton = findViewById(R.id.register);
 
-            // Validate that inputs are not empty
-            if (user.isEmpty() || pass.isEmpty()) {
-                Toast.makeText(this, R.string.error_empty_credentials, Toast.LENGTH_SHORT).show();
-                return;
-            }
+        if (registerButton != null) {
+            registerButton.setVisibility(View.GONE);
+        }
 
-            // Verify credentials against the local SQLite database
-            if (dbHelper.checkUser(user, pass)) {
-                // Successfully authenticated - Retrieve user details for session persistence
-                Cursor userData = dbHelper.getUserData(user);
-                if (userData != null && userData.moveToFirst()) {
-                    String dbUsername = userData.getString(userData.getColumnIndexOrThrow(DatabaseHelper.COLUMN_USERNAME));
-                    String role = userData.getString(userData.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ROLE));
-                    int canDelete = userData.getInt(userData.getColumnIndexOrThrow(DatabaseHelper.COLUMN_CAN_DELETE));
-                    
-                    // Save user info to SharedPreferences
-                    saveUserSession(dbUsername, role, canDelete);
-                    userData.close();
+        loginButton.setOnClickListener(v -> attemptLogin());
+    }
+
+    // Sends login credentials to the backend API.
+    private void attemptLogin() {
+        String username = usernameInput.getText().toString().trim();
+        String password = passwordInput.getText().toString();
+
+        if (username.isEmpty() || password.isEmpty()) {
+            Toast.makeText(
+                    this,
+                    R.string.error_empty_credentials,
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        loginButton.setEnabled(false);
+
+        AuthApiService.LoginRequest request =
+                new AuthApiService.LoginRequest(username, password);
+
+        authApiService.login(request).enqueue(new Callback<>() {
+
+            @Override
+            public void onResponse(
+                    @NonNull Call<AuthApiService.LoginResponse> call,
+                    @NonNull Response<AuthApiService.LoginResponse> response
+            ) {
+                loginButton.setEnabled(true);
+
+                if (response.isSuccessful() && response.body() != null) {
+                    AuthApiService.LoginResponse loginResponse = response.body();
+
+                    if (loginResponse.token == null || loginResponse.user == null) {
+                        showLoginError();
+                        return;
+                    }
+
+                    saveUserSession(
+                            loginResponse.token,
+                            loginResponse.user.username,
+                            loginResponse.user.role
+                    );
+
+                    navigateToMain();
+
+                } else {
+                    showLoginError();
                 }
-                // Transition to the main dashboard
-                navigateToMain();
-            } else {
-                // Authentication failed
-                Toast.makeText(this, R.string.error_invalid_credentials, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onFailure(
+                    @NonNull Call<AuthApiService.LoginResponse> call,
+                    @NonNull Throwable throwable
+            ) {
+                loginButton.setEnabled(true);
+
+                Toast.makeText(
+                        LoginActivity.this,
+                        "Unable to connect to the server. Please try again.",
+                        Toast.LENGTH_LONG
+                ).show();
             }
         });
-
-        // Redirect to the account creation screen
-        registerButton.setOnClickListener(v -> {
-            Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
-            startActivity(intent);
-        });
     }
 
-    // Helper method to store active user data in the app's private preferences.
-    private void saveUserSession(String username, String role, int canDelete) {
+    // Stores the authenticated user and JWT token locally.
+    private void saveUserSession(String token, String username, String role) {
         SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
-        editor.putString("current_user", username);
-        editor.putString("user_role", role);
-        editor.putBoolean("can_delete", canDelete == 1);
-        editor.apply();
+
+        prefs.edit()
+                .clear()
+                .putString("auth_token", token)
+                .putString("current_user", username)
+                .putString("user_role", role)
+                .putBoolean("can_delete", false)
+                .apply();
     }
 
-    // Navigates the user to the inventory dashboard activity.
+    // Displays a generic authentication error.
+    private void showLoginError() {
+        Toast.makeText(
+                this,
+                R.string.error_invalid_credentials,
+                Toast.LENGTH_SHORT
+        ).show();
+    }
+
+    // Opens the inventory dashboard.
     private void navigateToMain() {
         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
         startActivity(intent);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
+        finish();
     }
 }

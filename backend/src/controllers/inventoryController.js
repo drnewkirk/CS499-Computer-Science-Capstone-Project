@@ -184,11 +184,52 @@ async function deleteItem(req, res) {
     }
 }
 
+// PATCH /api/inventory/:id/quantity
+async function adjustQuantity(req, res) {
+    try {
+        const id = Number(req.params.id);
+        const { adjustment } = req.body;
+
+        if (!Number.isInteger(id)) {
+            return res.status(400).json({
+                error: 'Invalid inventory item ID'
+            });
+        }
+
+        if (!Number.isInteger(adjustment) || adjustment === 0) {
+            return res.status(400).json({
+                error: 'Adjustment must be a non-zero integer'
+            });
+        }
+
+        const updatedItem = await inventoryModel.adjustQuantity(
+            id,
+            adjustment
+        );
+
+        if (!updatedItem) {
+            return res.status(409).json({
+                error: 'Quantity adjustment could not be applied. Item may not exist or stock is insufficient.'
+            });
+        }
+
+        res.status(200).json(updatedItem);
+
+    } catch (error) {
+        console.error('Error adjusting inventory quantity:', error);
+
+        res.status(500).json({
+            error: 'Failed to adjust inventory quantity'
+        });
+    }
+}
+
 module.exports = {
     getAllItems,
     getItemById,
     createItem,
     updateItem,
+    adjustQuantity,
     deleteItem
 };
 
