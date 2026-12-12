@@ -1,0 +1,246 @@
+# Warehouse Inventory Management System - Server
+
+**Version:** 1.6.0  
+**Developer:** Danny Newkirk  
+**Project:** SNHU CS-499 Computer Science Capstone
+
+## Overview
+
+The Warehouse Inventory Management System server provides a centralized REST API for managing inventory and authenticating users. It was developed as an enhancement to the original Android-based Warehouse Inventory Management System, replacing local inventory storage with a centralized database that can be accessed by multiple clients.
+
+The server uses Node.js and Express to handle API requests, MongoDB for persistent data storage, and JSON Web Tokens (JWT) for user authentication.
+
+## Features
+
+- Centralized inventory storage and management
+- REST API for inventory operations
+- JWT-based user authentication
+- Role-based access control
+- Password hashing using bcrypt
+- Inventory data validation
+- Unique inventory identifiers
+- Persistent database and authentication signing key storage
+- Docker-based deployment
+
+## Technologies
+
+| Technology | Purpose |
+|---|---|
+| Node.js 22 | Server runtime |
+| Express | REST API framework |
+| MongoDB 8.0 | Database |
+| MongoDB Node.js Driver | Database communication |
+| bcrypt.js | Password hashing |
+| JSON Web Tokens | Authentication |
+| Docker | Containerization |
+| Docker Compose | Container deployment and management |
+
+## Installation
+
+### Prerequisites
+
+- Docker Engine or Docker Desktop
+- Docker Compose v2
+- An available network port for the API (3000 by default)
+- Internet access during the initial container build
+
+Node.js and MongoDB do not need to be installed separately when using Docker.
+
+### Download the Server
+
+Download and extract the server package from the project's GitHub Releases page:
+
+https://github.com/drnewkirk/CS499-Computer-Science-Capstone-Project/releases
+
+Alternatively, clone the repository:
+
+```bash
+git clone https://github.com/drnewkirk/CS499-Computer-Science-Capstone-Project.git
+cd CS499-Computer-Science-Capstone-Project/server
+```
+
+Run the remaining commands from the directory containing `docker-compose.yaml`.
+
+### Start the Server
+
+Build and start the containers:
+
+```bash
+docker compose up -d --build
+```
+
+Verify that the containers are running:
+
+```bash
+docker compose ps
+```
+
+The API container should be running, and the MongoDB container should report a healthy status.
+
+The API is available at:
+
+```text
+http://localhost:3000/api/
+```
+
+### Create the Initial Administrator
+
+Before connecting the Android client, an administrator account must be created.
+
+On Linux or macOS using Bash, run:
+
+```bash
+read -r -s -p "Administrator password: " ADMIN_INITIAL_PASSWORD
+echo
+export ADMIN_INITIAL_PASSWORD
+
+docker compose exec -e ADMIN_INITIAL_PASSWORD api node src/scripts/createAdmin.js
+
+unset ADMIN_INITIAL_PASSWORD
+```
+
+This prompts for a password without displaying it or including it directly in the command history.
+
+The administrator username is:
+
+```text
+admin
+```
+
+The password is hashed using bcrypt before being stored in MongoDB. If the administrator account already exists, the initialization script will leave the existing account unchanged.
+
+There is no predefined administrator password.
+
+## Connecting the Android Client
+
+Open the Warehouse Inventory Management System Android application and select **Server Settings** from the login screen.
+
+Enter the appropriate server address:
+
+| Environment | Server Address |
+|---|---|
+| Android emulator with a locally hosted server | `http://10.0.2.2:3000` |
+| Physical Android device | `http://SERVER_IP:3000` |
+| Remote development server | `http://SERVER_HOSTNAME:3000` |
+
+Replace `SERVER_IP` or `SERVER_HOSTNAME` with the actual address of the machine hosting the server.
+
+The Android application automatically appends `/api/` to the configured address.
+
+Physical devices must have network access to the server, and the host firewall must allow connections to the configured API port.
+
+## Server Configuration
+
+Server configuration is managed through `docker-compose.yaml`.
+
+| Setting | Default Value | Description |
+|---|---|---|
+| PORT | 3000 | Internal API listening port |
+| Published port | 3000 | Host port used by clients |
+| MONGO_URI | `mongodb://mongodb:27017/warehouse_inventory` | MongoDB connection string |
+
+To change the externally accessible API port, modify the port mapping in `docker-compose.yaml`.
+
+For example:
+
+```yaml
+ports:
+  - "8080:3000"
+```
+
+This makes the API accessible through port 8080 while allowing the application to continue listening on port 3000 inside the container.
+
+Update the Android client's server address accordingly.
+
+## Data Persistence
+
+Docker named volumes are used to preserve data across container restarts and rebuilds.
+
+| Volume | Purpose |
+|---|---|
+| mongo_data | Inventory records, user accounts, and database information |
+| jwt_data | Persistent JWT signing secret |
+
+The JWT signing secret is generated by the server and stored in the persistent volume. A manually configured signing secret is not required for the default deployment.
+
+Stopping or rebuilding the containers does not normally remove these volumes.
+
+## Server Management
+
+### Stop the Server
+
+```bash
+docker compose down
+```
+
+### Start the Server
+
+```bash
+docker compose up -d
+```
+
+### Restart the Server
+
+```bash
+docker compose restart
+```
+
+### View Server Logs
+
+```bash
+docker compose logs -f api
+```
+
+### View MongoDB Logs
+
+```bash
+docker compose logs -f mongodb
+```
+
+### Access the MongoDB Shell
+
+```bash
+docker compose exec mongodb mongosh warehouse_inventory
+```
+
+
+## Project Structure
+
+```text
+server/
+├── src/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── scripts/
+│   │   └── createAdmin.js
+│   └── server.js
+├── .dockerignore
+├── docker-compose.yaml
+├── Dockerfile
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+## Security
+
+The server implements several security measures, including password hashing, JWT authentication, role-based authorization, and database validation.
+
+MongoDB is accessible through the internal Docker network and is not directly exposed through a published host port.
+
+This release is intended for educational purposes and trusted development environments. HTTPS and MongoDB authentication are not enabled in the default deployment. HTTP connections do not encrypt credentials, authentication tokens, or inventory data during transmission.
+
+Additional security configuration is required before deploying the server in a production environment or exposing it to the public internet.
+
+## Future Development
+
+Planned improvements include:
+
+- Browser-based administration and user management
+- HTTPS configuration
+- MongoDB authentication
+- Expanded automated testing
+- Centralized activity logging and reporting
