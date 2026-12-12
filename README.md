@@ -1,6 +1,28 @@
 # CS499-Computer-Science-Capstone-Project
-https://github.com/drnewkirk/CS499-Computer-Science-Capstone-Project
-Application showcasing culmination of skills aquired in SNHU Bachelor of Computer Science program
+# Warehouse Inventory Management System
+
+This application was developed as part of my Computer Science capstone (CS-499) at Southern New Hampshire University. It showcases the culmination of skills acquired throughout my bachelor's degree program, with an emphasis on software design and engineering, algorithms and data structures, and databases.
+
+The project builds upon my original Android inventory management application by introducing a centralized backend API, MongoDB database, improved inventory searching and sorting, and token-based authentication.
+
+## Client and Server
+
+As the project evolved from a standalone Android application into a client-server architecture, I decided to separate the client and server into independently versioned releases. This allows each component to be maintained, updated, and distributed independently while keeping the complete project within a single repository.
+
+- **[Client](./client):** Android application written in Java that provides the user interface for inventory management.
+- **[Server](./server):** REST API built with Node.js, Express, and MongoDB, with Docker Compose for simplified deployment.
+
+## Downloads
+
+Client and server releases will be available through the [GitHub Releases](https://github.com/drnewkirk/CS499-Computer-Science-Capstone-Project/releases) page.
+
+Installation and configuration instructions are maintained within each component's respective directory.
+
+## Author
+
+Danny Newkirk  
+Southern New Hampshire University  
+Computer Science Capstone | 2026
 
 
 ## References
