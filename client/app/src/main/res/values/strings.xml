@@ -84,7 +84,7 @@
 
     <!-- About -->
     <string name="about_title">About</string>
-    <string name="label_version">Version 1.0</string>
+    <string name="label_version">Version 1.6.0</string>
     <string name="developer_attribution">Developed by Danny Newkirk \nfor SNHU CS 499 Capstone</string>
     <string name="label_attributions">Attributions</string>
     <string name="flaticon_attribution">Discovery icons created by HAJICON - Flaticon</string>
