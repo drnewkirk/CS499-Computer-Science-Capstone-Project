@@ -20,6 +20,8 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+import android.text.InputType;
+import android.widget.LinearLayout;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -30,6 +32,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.warehouseinventory.network.ApiClient;
 import com.example.warehouseinventory.network.AuthApiService;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -38,7 +41,7 @@ import retrofit2.Response;
 public class LoginActivity extends AppCompatActivity {
 
     private EditText usernameInput, passwordInput;
-    private Button loginButton;
+    private Button loginButton, serverSettingsButton;
 
     private AuthApiService authApiService;
 
@@ -94,14 +97,70 @@ public class LoginActivity extends AppCompatActivity {
         usernameInput = findViewById(R.id.username);
         passwordInput = findViewById(R.id.password);
 
-        // Registration is no longer available through the Android app.
-        Button registerButton = findViewById(R.id.register);
 
-        if (registerButton != null) {
-            registerButton.setVisibility(View.GONE);
-        }
+        // Configure the backend server connection.
+        serverSettingsButton = findViewById(R.id.serverSettings);
+        serverSettingsButton.setOnClickListener(v -> showServerSettings());
 
         loginButton.setOnClickListener(v -> attemptLogin());
+    }
+
+    // Displays the server connection settings.
+    private void showServerSettings() {
+        EditText serverInput = new EditText(this);
+
+        serverInput.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_VARIATION_URI);
+
+        serverInput.setSingleLine(true);
+        serverInput.setHint(R.string.server_url_hint);
+        serverInput.setText(ApiClient.getServerUrl());
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+
+        int padding = (int) (24 * getResources()
+                .getDisplayMetrics().density);
+
+        container.setPadding(padding, 0, padding, 0);
+        container.addView(serverInput);
+
+        androidx.appcompat.app.AlertDialog dialog =
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.action_server_settings)
+                        .setMessage(R.string.server_settings_message)
+                        .setView(container)
+                        .setPositiveButton(R.string.action_save, null)
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .create();
+
+        dialog.show();
+
+        dialog.getButton(
+                androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE
+        ).setOnClickListener(v -> {
+            try {
+                ApiClient.setServerUrl(
+                        serverInput.getText().toString()
+                );
+
+                // Refresh the authentication service.
+                authApiService = ApiClient.getAuthService();
+
+                passwordInput.setText("");
+
+                Toast.makeText(
+                        this,
+                        R.string.server_settings_saved,
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                dialog.dismiss();
+
+            } catch (IllegalArgumentException e) {
+                serverInput.setError(e.getMessage());
+            }
+        });
     }
 
     // Sends login credentials to the backend API.
@@ -119,6 +178,7 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         loginButton.setEnabled(false);
+        serverSettingsButton.setEnabled(false);
 
         AuthApiService.LoginRequest request =
                 new AuthApiService.LoginRequest(username, password);
@@ -131,6 +191,7 @@ public class LoginActivity extends AppCompatActivity {
                     @NonNull Response<AuthApiService.LoginResponse> response
             ) {
                 loginButton.setEnabled(true);
+                serverSettingsButton.setEnabled(true);
 
                 if (response.isSuccessful() && response.body() != null) {
                     AuthApiService.LoginResponse loginResponse = response.body();
@@ -159,6 +220,7 @@ public class LoginActivity extends AppCompatActivity {
                     @NonNull Throwable throwable
             ) {
                 loginButton.setEnabled(true);
+                serverSettingsButton.setEnabled(true);
 
                 Toast.makeText(
                         LoginActivity.this,

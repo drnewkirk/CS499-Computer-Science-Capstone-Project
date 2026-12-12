@@ -129,4 +129,10 @@
     <string name="flaticon_attribution">Discovery icons created by HAJICON - Flaticon</string>
     <string name="app_logo">App Logo</string>
     <string name="https_www_flaticon_com_free_icons_discovery">https://www.flaticon.com/free-icons/discovery</string>
+
+    <!-- Server configuration -->
+    <string name="action_server_settings">Server Settings</string>
+    <string name="server_url_hint">http://192.168.1.100:3000</string>
+    <string name="server_settings_message">Enter the address of your inventory server, including the port if required.</string>
+    <string name="server_settings_saved">Server settings saved.</string>
 </resources>

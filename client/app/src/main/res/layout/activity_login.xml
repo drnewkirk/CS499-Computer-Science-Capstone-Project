@@ -87,8 +87,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="@string/prompt_password"
-                            android:inputType="numberPassword"
-                            android:maxLength="4" />
+                            android:inputType="textPassword" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <Button
@@ -101,12 +100,12 @@
                         app:layout_constraintTop_toBottomOf="@id/passwordInputLayout" />
 
                     <Button
-                        android:id="@+id/register"
+                        android:id="@+id/serverSettings"
                         style="@style/Widget.MaterialComponents.Button.TextButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="@string/action_create_account"
+                        android:text="@string/action_server_settings"
                         app:layout_constraintTop_toBottomOf="@id/login" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
