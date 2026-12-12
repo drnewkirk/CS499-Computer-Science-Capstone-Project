@@ -3,7 +3,6 @@ package com.example.warehouseinventory;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -17,19 +16,14 @@ import androidx.recyclerview.widget.RecyclerView;
 public class InventoryAdapter extends ListAdapter<InventoryItem, InventoryAdapter.InventoryViewHolder> {
 
     private final OnItemClickListener listener;
-    private final boolean canDelete;
 
     // Interface to handle user interactions within the inventory list items.
     public interface OnItemClickListener {
         void onItemClick(int position);
-        void onDeleteClick(int position);
-        void onIncreaseQty(int position);
-        void onDecreaseQty(int position);
     }
 
-    public InventoryAdapter(boolean canDelete, OnItemClickListener listener) {
+    public InventoryAdapter(OnItemClickListener listener) {
         super(new InventoryDiffCallback());
-        this.canDelete = canDelete;
         this.listener = listener;
     }
 
@@ -51,30 +45,28 @@ public class InventoryAdapter extends ListAdapter<InventoryItem, InventoryAdapte
         holder.qtyText.setText(String.valueOf(item.getQuantity()));
         holder.dateText.setText(item.getDate());
 
-        // Conditional visibility for the delete button based on user permissions
-        holder.deleteBtn.setVisibility(canDelete ? View.VISIBLE : View.GONE);
+        // Open the detail screen when an inventory row is selected.
+        holder.itemView.setOnClickListener(v -> {
+            int currentPosition = holder.getBindingAdapterPosition();
+
+            if (currentPosition != RecyclerView.NO_POSITION) {
+                listener.onItemClick(currentPosition);
+            }
+        });
         
-        // Setup click listeners for all interactive elements in the row
-        holder.deleteBtn.setOnClickListener(v -> listener.onDeleteClick(holder.getAdapterPosition()));
-        holder.itemView.setOnClickListener(v -> listener.onItemClick(holder.getAdapterPosition()));
-        holder.increaseBtn.setOnClickListener(v -> listener.onIncreaseQty(holder.getAdapterPosition()));
-        holder.decreaseBtn.setOnClickListener(v -> listener.onDecreaseQty(holder.getAdapterPosition()));
+
     }
 
     // ViewHolder class that holds references to the UI components for an item row.
     public static class InventoryViewHolder extends RecyclerView.ViewHolder {
         public TextView nameText, qtyText, dateText;
-        public View increaseBtn, decreaseBtn;
-        public ImageButton deleteBtn;
+
 
         public InventoryViewHolder(@NonNull View itemView) {
             super(itemView);
             nameText = itemView.findViewById(R.id.itemNameText);
             qtyText = itemView.findViewById(R.id.itemQuantityText);
             dateText = itemView.findViewById(R.id.itemDateText);
-            deleteBtn = itemView.findViewById(R.id.deleteItemButton);
-            increaseBtn = itemView.findViewById(R.id.increaseQtyButton);
-            decreaseBtn = itemView.findViewById(R.id.decreaseQtyButton);
         }
     }
 

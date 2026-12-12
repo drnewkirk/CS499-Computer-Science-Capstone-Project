@@ -2,11 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-feature
-        android:name="android.hardware.telephony"
-        android:required="false" />
 
-    <uses-permission android:name="android.permission.SEND_SMS" />
     <!--adding internet permission for database api connection -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -37,24 +33,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".SearchItemActivity"
+            android:exported="false"
+            android:label="Search Item" />
+
+        <activity
             android:name=".AddItemActivity"
             android:exported="false"
             android:label="Add Item" />
-
-        <activity
-            android:name=".SmsSettingsActivity"
-            android:exported="false"
-            android:label="SMS Settings" />
-
-        <activity
-            android:name=".RegisterActivity"
-            android:exported="false"
-            android:label="Register" />
-
-        <activity
-            android:name=".AdminActivity"
-            android:exported="false"
-            android:label="Admin Panel" />
 
         <activity
             android:name=".ItemDetailActivity"

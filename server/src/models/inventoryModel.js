@@ -1,5 +1,7 @@
-
-const { getDatabase } = require('../config/database');
+const {
+    getDatabase,
+    synchronizeInventoryCounter
+} = require('../config/database');
 
 const COLLECTION = 'inventory';
 
@@ -25,13 +27,11 @@ async function getItemById(id) {
     return await collection.findOne({ id: numericId });
 }
 
-// Create a new inventory item
-async function createItem(itemData) {
+// Atomically generates the next sequential inventory ID.
+async function getNextInventoryId() {
     const db = getDatabase();
-    const collection = db.collection(COLLECTION);
     const counters = db.collection('counters');
 
-    // Generate the next sequential inventory ID
     const counter = await counters.findOneAndUpdate(
         { _id: 'inventoryId' },
         { $inc: { sequence: 1 } },
@@ -41,19 +41,43 @@ async function createItem(itemData) {
         }
     );
 
+    return counter.sequence;
+}
+
+// Create a new inventory item.
+async function createItem(itemData) {
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
     const newItem = {
-        id: counter.sequence,
+        id: await getNextInventoryId(),
         name: itemData.name.trim(),
         quantity: itemData.quantity,
         date: itemData.date || new Date().toISOString(),
         description: itemData.description || ''
     };
 
-    await collection.insertOne(newItem);
+    try {
+        await collection.insertOne(newItem);
+    } catch (error) {
+
+        // Recover only from duplicate inventory IDs.
+        if (error.code !== 11000 || error.keyPattern?.id !== 1) {
+            throw error;
+        }
+
+        console.warn('Duplicate inventory ID detected. Synchronizing counter.');
+
+        await synchronizeInventoryCounter();
+
+        // Generate a new ID and retry the insertion once.
+        newItem.id = await getNextInventoryId();
+
+        await collection.insertOne(newItem);
+    }
 
     return newItem;
 }
-
 
 // Update an existing inventory item
 async function updateItem(id, itemData) {
