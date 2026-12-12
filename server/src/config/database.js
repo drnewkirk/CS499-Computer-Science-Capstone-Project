@@ -13,7 +13,39 @@ async function connectToDatabase() {
 
     console.log('Connected to MongoDB');
 
+    // Synchronize the inventory counter before returning.
+    await synchronizeInventoryCounter();
+
     return database;
+}
+
+// Synchronizes the inventory ID counter with existing records.
+async function synchronizeInventoryCounter() {
+    const db = getDatabase();
+
+    const inventory = db.collection('inventory');
+    const counters = db.collection('counters');
+
+    // Retrieve the highest existing inventory ID.
+    const highestItem = await inventory.findOne(
+        {},
+        {
+            sort: { id: -1 },
+            projection: { _id: 0, id: 1 }
+        }
+    );
+
+    // Default to zero if the inventory collection is empty.
+    const highestId = highestItem ? highestItem.id : 0;
+
+    // Advance the counter without ever lowering its value.
+    await counters.updateOne(
+        { _id: 'inventoryId' },
+        { $max: { sequence: highestId } },
+        { upsert: true }
+    );
+
+    console.log('Inventory ID counter synchronized');
 }
 
 function getDatabase() {
@@ -34,7 +66,8 @@ async function closeDatabase() {
 module.exports = {
     connectToDatabase,
     getDatabase,
-    closeDatabase
+    closeDatabase,
+    synchronizeInventoryCounter
 };
 
 
