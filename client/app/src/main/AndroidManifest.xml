@@ -33,6 +33,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".SearchItemActivity"
+            android:exported="false"
+            android:label="Search Item" />
+
+        <activity
             android:name=".AddItemActivity"
             android:exported="false"
             android:label="Add Item" />

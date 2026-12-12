@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- General -->
     <string name="app_name">Warehouse Inventory</string>
@@ -30,6 +31,13 @@
     <string name="confirm_delete_title">Confirm Delete</string>
     <string name="confirm_delete_msg">Are you sure you want to delete %1$s?</string>
     <string name="msg_item_deleted">Item deleted</string>
+
+    <!-- Dashboard -->
+    <string name="search_item">Search Item</string>
+    <string name="history_title">History</string>
+    <string name="dashboard_add_description">Create a new inventory item</string>
+    <string name="dashboard_search_description">Find and manage inventory</string>
+    <string name="dashboard_history_description">View recent activity on this device</string>
 
     <!-- Options Menu -->
 

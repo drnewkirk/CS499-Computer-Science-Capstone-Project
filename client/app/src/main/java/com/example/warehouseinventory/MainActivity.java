@@ -2,12 +2,14 @@
  * MainActivity.java
  * Danny Newkirk
  * SNHU CS-499
- * Latest Revision: November 22, 2026
- * Version: 2.5
+ * Latest Revision: December 12, 2026
+ * Version: 3.0
+ *
+ * Description: Provides the main dashboard for navigating
+ * inventory management and local activity history.
  */
 
 package com.example.warehouseinventory;
-
 
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -15,42 +17,16 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.WindowManager;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.warehouseinventory.data.InventoryRepository;
-
-import java.util.ArrayList;
-import java.util.List;
-
-/**
- * Main dashboard for viewing and managing warehouse inventory.
- * Handles inventory searching, navigation, and item operations.
- */
-public class MainActivity extends AppCompatActivity
-        implements InventoryAdapter.OnItemClickListener {
-
-    private DatabaseHelper dbHelper;
-    private InventoryAdapter adapter;
-    private InventoryRepository inventoryRepository;
-    private SearchView searchView;
-
-    // Retains the complete inventory while the displayed list is filtered.
-    private List<InventoryItem> allInventory = new ArrayList<>();
-
-    // Reusable index for searching the currently loaded inventory.
-    private InventorySearchIndex inventorySearchIndex;
+public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,14 +38,11 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        dbHelper = new DatabaseHelper(this);
-        inventoryRepository = new InventoryRepository();
-
         // Configure the toolbar.
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        // Adjust layout padding for system bars and display cutouts.
+        // Adjust padding for system bars and display cutouts.
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.mainAppBarLayout),
                 (v, insets) -> {
@@ -77,60 +50,26 @@ public class MainActivity extends AppCompatActivity
                             WindowInsetsCompat.Type.systemBars()
                                     | WindowInsetsCompat.Type.displayCutout()
                     );
+
                     v.setPadding(0, systemBars.top, 0, 0);
                     return insets;
                 }
         );
 
-        // Retrieve the user's permissions.
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        boolean canDelete = prefs.getBoolean("can_delete", false);
+        // Open the add item screen.
+        findViewById(R.id.cardAddItem).setOnClickListener(v ->
+                startActivity(new Intent(this, AddItemActivity.class))
+        );
 
-        // Initialize the inventory list.
-        RecyclerView recyclerView = findViewById(R.id.inventoryRecyclerView);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        // Open the inventory search screen.
+        findViewById(R.id.cardSearchItem).setOnClickListener(v ->
+                startActivity(new Intent(this, SearchItemActivity.class))
+        );
 
-        adapter = new InventoryAdapter(canDelete, this);
-        recyclerView.setAdapter(adapter);
-
-        // Configure inventory searching.
-        searchView = findViewById(R.id.inventorySearchView);
-
-        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String query) {
-                filterInventory(query);
-                return true;
-            }
-
-            @Override
-            public boolean onQueryTextChange(String newText) {
-                filterInventory(newText);
-                return true;
-            }
-        });
-
-        // Open the screen for adding inventory items.
-        findViewById(R.id.addItemButton).setOnClickListener(v -> {
-            Intent intent = new Intent(this, AddItemActivity.class);
-            startActivity(intent);
-        });
-    }
-
-    /**
-     * Filters the inventory using the search algorithm.
-     * The original inventory list remains unchanged.
-     */
-    private void filterInventory(String query) {
-        // Build an index if inventory has not loaded yet.
-        if (inventorySearchIndex == null) {
-            inventorySearchIndex = new InventorySearchIndex(allInventory);
-        }
-
-        List<InventoryItem> filteredItems =
-                inventorySearchIndex.search(query);
-
-        adapter.submitList(filteredItems);
+        // Open the local activity history.
+        findViewById(R.id.cardHistory).setOnClickListener(v ->
+                startActivity(new Intent(this, FullReportActivity.class))
+        );
     }
 
     // Inflates the dashboard options menu.
@@ -140,29 +79,12 @@ public class MainActivity extends AppCompatActivity
         return true;
     }
 
-    // Adjusts menu visibility according to the user's role.
-    @Override
-    public boolean onPrepareOptionsMenu(Menu menu) {
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        String role = prefs.getString("user_role", "user");
-
-        MenuItem reportsItem = menu.findItem(R.id.action_reports);
-        if (reportsItem != null) {
-            reportsItem.setVisible(!"user".equals(role));
-        }
-
-        return super.onPrepareOptionsMenu(menu);
-    }
-
-    // Handles selections from the dashboard menu.
+    // Handles dashboard menu selections.
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
 
-        if (id == R.id.action_reports) {
-            startActivity(new Intent(this, ReportsMenuActivity.class));
-            return true;
-        } else if (id == R.id.action_about) {
+        if (id == R.id.action_about) {
             startActivity(new Intent(this, AboutActivity.class));
             return true;
         } else if (id == R.id.action_logout) {
@@ -173,9 +95,11 @@ public class MainActivity extends AppCompatActivity
         return super.onOptionsItemSelected(item);
     }
 
-    // Clears the session and returns the user to the login screen.
+    // Clears the current session and returns to login.
     private void logout() {
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+        SharedPreferences prefs =
+                getSharedPreferences("app_prefs", MODE_PRIVATE);
+
         prefs.edit().clear().apply();
 
         Intent intent = new Intent(this, LoginActivity.class);
@@ -187,174 +111,4 @@ public class MainActivity extends AppCompatActivity
         startActivity(intent);
         finish();
     }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-
-        // Refresh inventory whenever the dashboard becomes active.
-        loadInventoryData();
-    }
-
-    // Retrieves inventory records from the API.
-    private void loadInventoryData() {
-        inventoryRepository.getAllItems(
-                new InventoryRepository.InventoryCallback<>() {
-
-                    @Override
-                    public void onSuccess(List<InventoryItem> inventoryList) {
-
-                        // Keep a separate copy so searching does not affect the source list.
-                        allInventory = inventoryList == null
-                                ? new ArrayList<>()
-                                : new ArrayList<>(inventoryList);
-
-                        // Rebuild the index whenever fresh inventory arrives from the API.
-                        inventorySearchIndex = new InventorySearchIndex(allInventory);
-
-                        String currentQuery = searchView.getQuery().toString();
-                        filterInventory(currentQuery);
-                    }
-
-                    @Override
-                    public void onError(String message) {
-                        if (!isFinishing() && !isDestroyed()) {
-                            Toast.makeText(
-                                    MainActivity.this,
-                                    "Unable to load inventory: " + message,
-                                    Toast.LENGTH_LONG
-                            ).show();
-                        }
-                    }
-                }
-        );
-    }
-
-    // Handles deletion requests from the inventory adapter.
-    @Override
-    public void onDeleteClick(int position) {
-        InventoryItem item = adapter.getCurrentList().get(position);
-
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.confirm_delete_title)
-                .setMessage(getString(R.string.confirm_delete_msg, item.getName()))
-                .setPositiveButton(R.string.action_yes, (dialog, which) -> inventoryRepository.deleteItem(
-                        item.getId(),
-                        new InventoryRepository.InventoryCallback<>() {
-
-                            @Override
-                            public void onSuccess(Void result) {
-                                SharedPreferences prefs =
-                                        getSharedPreferences("app_prefs", MODE_PRIVATE);
-
-                                String user = prefs.getString(
-                                        "current_user",
-                                        "unknown"
-                                );
-
-                                // Record the deletion after API confirmation.
-                                dbHelper.addLog(
-                                        item.getName(),
-                                        "DELETED",
-                                        item.getQuantity(),
-                                        user
-                                );
-
-                                loadInventoryData();
-
-                                Toast.makeText(
-                                        MainActivity.this,
-                                        R.string.msg_item_deleted,
-                                        Toast.LENGTH_SHORT
-                                ).show();
-                            }
-
-                            @Override
-                            public void onError(String message) {
-                                Toast.makeText(
-                                        MainActivity.this,
-                                        "Unable to delete item: " + message,
-                                        Toast.LENGTH_LONG
-                                ).show();
-                            }
-                        }
-                ))
-                .setNegativeButton(R.string.action_no, null)
-                .show();
-    }
-
-    // Opens the detail screen for the selected inventory item.
-    @Override
-    public void onItemClick(int position) {
-        InventoryItem item = adapter.getCurrentList().get(position);
-
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        boolean canDelete = prefs.getBoolean("can_delete", false);
-
-        Intent intent = new Intent(this, ItemDetailActivity.class);
-        intent.putExtra("item_id", item.getId());
-        intent.putExtra("item_name", item.getName());
-        intent.putExtra("item_qty", item.getQuantity());
-        intent.putExtra("item_date", item.getDate());
-        intent.putExtra("item_desc", item.getDescription());
-        intent.putExtra("can_delete", canDelete);
-
-        startActivity(intent);
-    }
-
-
-    // Increases the selected item's quantity.
-    @Override
-    public void onIncreaseQty(int position) {
-        InventoryItem item = adapter.getCurrentList().get(position);
-        updateItemQty(item, 1);
-    }
-
-    // Decreases the selected item's quantity.
-    @Override
-    public void onDecreaseQty(int position) {
-        InventoryItem item = adapter.getCurrentList().get(position);
-        updateItemQty(item, -1);
-    }
-
-    // Adjusts quantity through the atomic API and records the change.
-    private void updateItemQty(InventoryItem item, int adjustment) {
-
-        inventoryRepository.adjustQuantity(
-                item.getId(),
-                adjustment,
-                new InventoryRepository.InventoryCallback<>() {
-
-                    @Override
-                    public void onSuccess(InventoryItem result) {
-                        int newQty = result.getQuantity();
-
-                        SharedPreferences prefs =
-                                getSharedPreferences("app_prefs", MODE_PRIVATE);
-
-                        String user = prefs.getString("current_user", "unknown");
-
-                        // Record the quantity adjustment in the local audit log.
-                        dbHelper.addLog(
-                                item.getName(),
-                                "ADJUSTED",
-                                newQty,
-                                user
-                        );
-
-                        loadInventoryData();
-                    }
-
-                    @Override
-                    public void onError(String message) {
-                        Toast.makeText(
-                                MainActivity.this,
-                                "Unable to update quantity: " + message,
-                                Toast.LENGTH_LONG
-                        ).show();
-                    }
-                }
-        );
-    }
-
 }
