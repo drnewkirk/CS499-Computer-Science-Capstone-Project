@@ -8,12 +8,10 @@
 
 package com.example.warehouseinventory;
 
-import android.Manifest;
+
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.telephony.SmsManager;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.WindowManager;
@@ -25,7 +23,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -67,9 +64,6 @@ public class MainActivity extends AppCompatActivity
 
         dbHelper = new DatabaseHelper(this);
         inventoryRepository = new InventoryRepository();
-
-        // TEMPORARY: Simulate an expired authentication session.
-        //com.example.warehouseinventory.network.ApiClient.setInvalidTokenForTesting();
 
         // Configure the toolbar.
         Toolbar toolbar = findViewById(R.id.toolbar);
@@ -157,11 +151,6 @@ public class MainActivity extends AppCompatActivity
             reportsItem.setVisible(!"user".equals(role));
         }
 
-        MenuItem adminItem = menu.findItem(R.id.action_admin);
-        if (adminItem != null) {
-            adminItem.setVisible("admin".equals(role));
-        }
-
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -170,14 +159,8 @@ public class MainActivity extends AppCompatActivity
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
 
-        if (id == R.id.action_sms_settings) {
-            startActivity(new Intent(this, SmsSettingsActivity.class));
-            return true;
-        } else if (id == R.id.action_reports) {
+        if (id == R.id.action_reports) {
             startActivity(new Intent(this, ReportsMenuActivity.class));
-            return true;
-        } else if (id == R.id.action_admin) {
-            startActivity(new Intent(this, AdminActivity.class));
             return true;
         } else if (id == R.id.action_about) {
             startActivity(new Intent(this, AboutActivity.class));
@@ -359,10 +342,6 @@ public class MainActivity extends AppCompatActivity
                                 user
                         );
 
-                        if (newQty < 5) {
-                            checkAndSendSmsAlert(item.getName(), newQty);
-                        }
-
                         loadInventoryData();
                     }
 
@@ -378,39 +357,4 @@ public class MainActivity extends AppCompatActivity
         );
     }
 
-
-    // Sends a low-stock SMS alert when the feature is enabled and permitted.
-    private void checkAndSendSmsAlert(String name, int qty) {
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        boolean enabled = prefs.getBoolean("sms_enabled", false);
-
-        if (enabled && ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.SEND_SMS
-        ) == PackageManager.PERMISSION_GRANTED) {
-
-            try {
-                SmsManager smsManager = getSystemService(SmsManager.class);
-                String msg = getString(R.string.sms_low_stock_msg, name, qty);
-
-                // TODO: Remove SMS low-stock notifications in a future revision.
-                // This feature is being retired because it no longer aligns
-                // with the direction of the updated inventory management system.
-                smsManager.sendTextMessage("5551234", null, msg, null, null);
-
-                Toast.makeText(
-                        this,
-                        R.string.msg_sms_alert_sent,
-                        Toast.LENGTH_SHORT
-                ).show();
-
-            } catch (Exception e) {
-                Toast.makeText(
-                        this,
-                        "Unable to send SMS alert.",
-                        Toast.LENGTH_SHORT
-                ).show();
-            }
-        }
-    }
 }

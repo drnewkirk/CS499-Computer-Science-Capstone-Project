@@ -1,11 +1,9 @@
 
 package com.example.warehouseinventory;
 
-import android.Manifest;
+
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.telephony.SmsManager;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -17,7 +15,6 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -190,10 +187,6 @@ public class ItemDetailActivity extends AppCompatActivity {
                                 user
                         );
 
-                        if (itemQty < 5) {
-                            checkAndSendSmsAlert(itemName, itemQty);
-                        }
-
                         updateLastActivity();
                     }
 
@@ -259,10 +252,6 @@ public class ItemDetailActivity extends AppCompatActivity {
                                 user
                         );
 
-                        // Check if quantity is low enough to trigger an SMS alert
-                        if (itemQty < 5) {
-                            checkAndSendSmsAlert(itemName, itemQty);
-                        }
 
                         // Refresh activity text to reflect the log entry just created
                         updateLastActivity();
@@ -370,33 +359,6 @@ public class ItemDetailActivity extends AppCompatActivity {
                 .show();
     }
 
-    // Checks for SMS permissions and settings, then sends an automated alert if inventory is low
-    private void checkAndSendSmsAlert(String name, int qty) {
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        boolean enabled = prefs.getBoolean("sms_enabled", false);
-
-        if (enabled && ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.SEND_SMS
-        ) == PackageManager.PERMISSION_GRANTED) {
-
-            try {
-                SmsManager smsManager = getSystemService(SmsManager.class);
-                String msg = getString(R.string.sms_low_stock_msg, name, qty);
-
-                smsManager.sendTextMessage("5551234", null, msg, null, null);
-
-                Toast.makeText(
-                        this,
-                        R.string.msg_sms_alert_sent,
-                        Toast.LENGTH_SHORT
-                ).show();
-
-            } catch (Exception e) {
-                // Ignore SMS transmission failures
-            }
-        }
-    }
 
     // Handles Toolbar Up button interaction
     @Override
