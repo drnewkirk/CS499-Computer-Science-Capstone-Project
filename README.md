@@ -23,23 +23,23 @@ Installation and configuration instructions are maintained within each component
 ### Login and Server Configuration
 
 <p align="center">
-  <img src="./screenshots/Screenshot_20261212_152941.png" width="220" alt="Login Screen">
-  <img src="./screenshots/Screenshot_20261212_153041.png" width="220" alt="Server Settings">
+  <img src="./Screenshots/Screenshot_20261212_152941.png" width="220" alt="Login Screen">
+  <img src="./Screenshots/Screenshot_20261212_153041.png" width="220" alt="Server Settings">
 </p>
 
 ### Inventory Management
 
 <p align="center">
-  <img src="./screenshots/Screenshot_20261212_153058.png" width="220" alt="Main Dashboard">
-  <img src="./screenshots/Screenshot_20261212_153122.png" width="220" alt="Add Item">
-  <img src="./screenshots/Screenshot_20261212_153207.png" width="220" alt="Search Inventory">
+  <img src="./Screenshots/Screenshot_20261212_153058.png" width="220" alt="Main Dashboard">
+  <img src="./Screenshots/Screenshot_20261212_153122.png" width="220" alt="Add Item">
+  <img src="./Screenshots/Screenshot_20261212_153207.png" width="220" alt="Search Inventory">
 </p>
 
 ### History and About
 
 <p align="center">
-  <img src="./screenshots/Screenshot_20261212_153234.png" width="220" alt="Inventory History">
-  <img src="./screenshots/Screenshot_20261212_153314.png" width="220" alt="About Application">
+  <img src="./Screenshots/Screenshot_20261212_153234.png" width="220" alt="Inventory History">
+  <img src="./Screenshots/Screenshot_20261212_153314.png" width="220" alt="About Application">
 </p>
 
 ## Author
