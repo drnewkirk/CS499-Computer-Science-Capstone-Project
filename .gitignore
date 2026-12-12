@@ -1,0 +1,38 @@
+# IDE configuration
+.idea/
+*.iml
+.vscode/
+
+# Android and Gradle
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Android signing credentials
+*.jks
+*.keystore
+keystore.properties
+
+# Node.js dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Release packages
+/releases/
+/dist/
