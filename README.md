@@ -1,33 +1,127 @@
-# CS499-Computer-Science-Capstone-Project
 # Warehouse Inventory Management System
 
-This application was developed as part of my Computer Science capstone (CS-499) at Southern New Hampshire University. It showcases the culmination of skills acquired throughout my bachelor's degree program, with an emphasis on software design and engineering, algorithms and data structures, and databases.
+**Southern New Hampshire University | CS-499 Computer Science Capstone**  
+**Developer:** Danny Newkirk
 
-The project builds upon my original Android inventory management application by introducing a centralized backend API, MongoDB database, improved inventory searching and sorting, and token-based authentication.
+## Overview
+
+The Warehouse Inventory Management System is a full-stack inventory management solution developed as part of my Computer Science capstone at Southern New Hampshire University.
+
+The project demonstrates the skills acquired throughout my bachelor's degree program, with an emphasis on software design and engineering, algorithms and data structures, and databases.
+
+Originally developed as a standalone Android application, the project has evolved into a client-server system featuring a centralized REST API, MongoDB database, improved inventory searching and sorting, secure authentication mechanisms, and a browser-based administration interface.
+
+## Features
+
+### Android Application
+
+- Inventory creation, viewing, editing, and deletion
+- Improved inventory searching and sorting
+- Configurable server connection
+- Token-based authentication
+- Inventory activity history
+- Centralized inventory storage shared across connected clients
+
+### Web Administration
+
+- Administrator authentication
+- Dashboard with inventory, user, and server statistics
+- User account creation, editing, and deletion
+- Administrative password resets
+- Inventory management with searching, sorting, and pagination
+- Responsive dark-themed interface
+- Reusable Handlebars templates and shared JavaScript utilities
+
+### Backend Server
+
+- REST API built with Node.js and Express
+- Centralized MongoDB database
+- JWT authentication and role-based authorization
+- Password hashing using bcrypt
+- Inventory data validation and unique item identifiers
+- Persistent database and authentication signing key storage
+- Docker-based deployment
+
+## System Architecture
+
+The Android application and web administration interface communicate with a shared backend API. The server handles authentication, authorization, business logic, and database operations.
+
+```mermaid
+flowchart TD
+    A[Android Application]
+    B[Web Administration Interface]
+    C[Node.js / Express REST API]
+    D[(MongoDB Database)]
+
+    A <--> C
+    B <--> C
+    C <--> D
+```
+
+The backend and database run within a Docker Compose environment, simplifying deployment and providing persistent storage.
+
+## Capstone Enhancements
+
+### Software Design and Engineering
+
+The original standalone Android application was redesigned around a client-server architecture. Inventory operations were moved to a centralized REST API, allowing multiple clients to access the same data.
+
+A browser-based administration interface was also developed using Handlebars, HTML, CSS, and JavaScript. Shared layouts, partials, and reusable JavaScript functions reduce duplicated code and improve maintainability.
+
+### Algorithms and Data Structures
+
+Inventory searching was enhanced through the use of precomputed searchable data, reducing repeated string processing during search operations.
+
+The original and enhanced search implementations were evaluated using automated tests and performance benchmarks across different dataset sizes. Both approaches retain linear time complexity, while the enhanced implementation reduces the amount of processing required during individual searches.
+
+### Databases
+
+Inventory storage and user account management were migrated from local SQLite storage to a centralized MongoDB database.
+
+Database enhancements include collection validation, unique indexes, persistent storage, and atomic inventory identifier generation. Authentication and authorization are managed through the backend rather than relying on local application data.
+
+## Technologies
+
+| Component | Technologies |
+|---|---|
+| Android Application | Java, Android SDK, Retrofit, Gson, SQLite |
+| Web Administration | Handlebars, HTML, CSS, JavaScript |
+| Backend | Node.js, Express |
+| Database | MongoDB |
+| Authentication | JSON Web Tokens, bcrypt |
+| Deployment | Docker, Docker Compose |
+| Testing | JUnit, performance benchmarking |
+| Version Control | Git, GitHub |
 
 ## Client and Server
 
-As the project evolved from a standalone Android application into a client-server architecture, I decided to separate the client and server into independently versioned releases. This allows each component to be maintained, updated, and distributed independently while keeping the complete project within a single repository.
+The client and server are maintained as independently versioned components within a single repository. This allows each component to be updated and distributed independently.
 
-- **[Client](./client):** Android application written in Java that provides the user interface for inventory management.
-- **[Server](./server):** REST API built with Node.js, Express, and MongoDB, with Docker Compose for simplified deployment.
+| Component | Description | Documentation |
+|---|---|---|
+| Client | Android inventory management application | [Client README](./client) |
+| Server | REST API, database integration, and web administration | [Server README](./server) |
 
-## Downloads
+## Downloads and Installation
 
-Client and server releases will be available through the [GitHub Releases](https://github.com/drnewkirk/CS499-Computer-Science-Capstone-Project/releases) page.
+Client and server packages are distributed through the project's [GitHub Releases](https://github.com/drnewkirk/CS499-Computer-Science-Capstone-Project/releases) page.
 
-Installation and configuration instructions are maintained within each component's respective directory.
+The Android client is distributed as an APK, while the server is designed for deployment using Docker Compose.
+
+Detailed installation and configuration instructions are available in the respective component directories.
 
 ## Screenshots
 
-### Login and Server Configuration
+### Android Application
+
+#### Login and Server Configuration
 
 <p align="center">
   <img src="./Screenshots/Screenshot_20261212_152941.png" width="220" alt="Login Screen">
   <img src="./Screenshots/Screenshot_20261212_153041.png" width="220" alt="Server Settings">
 </p>
 
-### Inventory Management
+#### Inventory Management
 
 <p align="center">
   <img src="./Screenshots/Screenshot_20261212_153058.png" width="220" alt="Main Dashboard">
@@ -35,18 +129,52 @@ Installation and configuration instructions are maintained within each component
   <img src="./Screenshots/Screenshot_20261212_153207.png" width="220" alt="Search Inventory">
 </p>
 
-### History and About
+#### History and About
 
 <p align="center">
   <img src="./Screenshots/Screenshot_20261212_153234.png" width="220" alt="Inventory History">
   <img src="./Screenshots/Screenshot_20261212_153314.png" width="220" alt="About Application">
 </p>
 
+### Web Administration Interface
+
+The web administration interface provides centralized management of inventory and user accounts through a browser. Its dark theme is consistent with the Android application.
+
+#### Administrator Login
+
+<p align="center">
+  <img src="./server/screenshots/login.webp" width="900" alt="Administrator Login">
+</p>
+
+#### Administration Dashboard
+
+<p align="center">
+  <img src="./server/screenshots/dashboard.webp" width="900" alt="Administration Dashboard">
+</p>
+
+
+## Security and Deployment
+
+The project implements password hashing, JWT authentication, role-based authorization, database validation, and protected API endpoints.
+
+The default server configuration is intended for educational purposes and trusted development environments. Additional security measures, including HTTPS and MongoDB authentication, are required before deploying the application in a production environment or exposing it to the public internet.
+
+## Future Development
+
+- Server information and diagnostics
+- Centralized inventory activity logging
+- Barcode scanning integration
+- Expanded inventory reporting
+- HTTPS and database authentication
+- Expanded automated testing
+
 ## Author
 
-Danny Newkirk  
+**Danny Newkirk**  
 Southern New Hampshire University  
+Bachelor of Science in Computer Science  
 Computer Science Capstone | 2026
+[LinkedIn](https://www.linkedin.com/in/d-newkirk/)
 
 ## References
 
@@ -134,3 +262,16 @@ The following documentation and resources were consulted during the development 
 
 34. MongoDB, Inc. (n.d.). *Indexes.* https://www.mongodb.com/docs/drivers/node/current/indexes/
 
+### Web Administration and Templating
+
+Additional documentation for the web administration technologies:
+
+35. Handlebars. (n.d.). *Handlebars documentation.* https://handlebarsjs.com/guide/
+
+36. Express Handlebars. (n.d.). *Express Handlebars documentation.* https://github.com/express-handlebars/express-handlebars
+
+37. MDN Web Docs. (n.d.). *Using the Fetch API.* https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+
+38. MDN Web Docs. (n.d.). *HTMLDialogElement.* https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement
+
+39. MDN Web Docs. (n.d.). *Window: sessionStorage property.* https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage
