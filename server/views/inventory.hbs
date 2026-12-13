@@ -1,0 +1,198 @@
+<div class="page-header">
+    <div>
+        <h2>Inventory Management</h2>
+        <p class="page-description">
+            View and manage warehouse inventory.
+        </p>
+    </div>
+
+    <button id="addItemButton" class="action-button">
+        + Add Item
+    </button>
+</div>
+
+<section class="dashboard-panel">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="inventorySearch">Search Inventory</label>
+            <input type="search" id="inventorySearch"
+                   placeholder="Search by name or ID">
+
+            <label class="checkbox-label">
+                <input type="checkbox" id="searchDescriptions">
+                Search descriptions
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label for="inventorySort">Sort By</label>
+            <select id="inventorySort">
+                <option value="name-asc">Name (A-Z)</option>
+                <option value="name-desc">Name (Z-A)</option>
+                <option value="id-asc">ID (Ascending)</option>
+                <option value="id-desc">ID (Descending)</option>
+                <option value="quantity-asc">Quantity (Low to High)</option>
+                <option value="quantity-desc">Quantity (High to Low)</option>
+                <option value="date-desc">Date (Newest First)</option>
+                <option value="date-asc">Date (Oldest First)</option>
+            </select>
+        </div>
+    </div>
+
+    <p id="inventoryResults" class="field-note"></p>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Item Name</th>
+                <th>Quantity</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="inventoryTableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <div class="pagination-size">
+            <label for="pageSize">Items per page:</label>
+            <select id="pageSize">
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+
+        <div class="pagination-controls">
+            <button id="previousPage" class="secondary-button">
+                Previous
+            </button>
+
+            <span id="pageInfo"></span>
+
+            <button id="nextPage" class="secondary-button">
+                Next
+            </button>
+        </div>
+    </div>
+
+    <p id="inventoryError" class="error-message" role="alert"></p>
+
+</section>
+
+    <dialog id="addItemDialog" class="modal">
+        <h2>Add Inventory Item</h2>
+        <p class="modal-description">
+            Create a new inventory record.
+        </p>
+
+        <form id="addItemForm" method="post">
+
+            <div class="form-group">
+                <label for="newItemName">Item Name</label>
+                <input type="text" id="newItemName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="newItemQuantity">Quantity</label>
+                <input type="number" id="newItemQuantity"
+                       min="0" step="1" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="newItemDescription">Description</label>
+                <textarea id="newItemDescription" rows="4"
+                          placeholder="Optional item description"></textarea>
+            </div>
+
+            <p id="addItemError" class="error-message" role="alert"></p>
+
+            <div class="modal-actions">
+                <button type="button" id="cancelAddItem"
+                        class="secondary-button">
+                    Cancel
+                </button>
+
+                <button type="submit" id="createItemButton">
+                    Add Item
+                </button>
+            </div>
+
+        </form>
+    </dialog>
+    <dialog id="editItemDialog" class="modal">
+        <h2>Edit Inventory Item</h2>
+        <p class="modal-description">
+            Update the selected inventory record.
+        </p>
+
+        <form id="editItemForm" method="post">
+
+            <div class="form-group">
+                <label for="editItemName">Item Name</label>
+                <input type="text" id="editItemName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="editItemQuantity">Quantity</label>
+                <input type="number" id="editItemQuantity"
+                       min="0" step="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="editItemDescription">Description</label>
+                <textarea id="editItemDescription" rows="4"></textarea>
+            </div>
+
+            <p id="editItemError" class="error-message" role="alert"></p>
+
+            <div class="modal-actions">
+                <button type="button" id="cancelEditItem"
+                        class="secondary-button">
+                    Cancel
+                </button>
+
+                <button type="submit" id="saveItemButton">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+    </dialog>
+
+    <dialog id="deleteItemDialog" class="modal">
+        <h2>Delete Inventory Item</h2>
+
+        <p class="modal-description">
+            Are you sure you want to delete this item?
+        </p>
+
+        <div class="delete-user-details">
+            <strong id="deleteItemName"></strong>
+            <span id="deleteItemId"></span>
+            <span id="deleteItemQuantity"></span>
+        </div>
+
+        <p class="delete-warning">
+            This action permanently removes the inventory item
+            and cannot be undone.
+        </p>
+
+        <p id="deleteItemError" class="error-message" role="alert"></p>
+
+        <div class="modal-actions">
+            <button type="button" id="cancelDeleteItem"
+                    class="secondary-button">
+                Cancel
+            </button>
+
+            <button type="button" id="confirmDeleteItem"
+                    class="danger-button">
+                Delete Item
+            </button>
+        </div>
+    </dialog>
+

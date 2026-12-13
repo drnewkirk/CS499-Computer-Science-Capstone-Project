@@ -113,11 +113,120 @@ async function verifyPassword(password, passwordHash) {
     return await bcrypt.compare(password, passwordHash);
 }
 
+// Retrieve registered users without sensitive account information.
+async function getAllUsers() {
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
+    const users = await collection.find(
+        {},
+        {
+            projection: {
+                _id: 1,
+                username: 1,
+                firstName: 1,
+                lastName: 1,
+                role: 1,
+                isActive: 1,
+                createdAt: 1
+            }
+        }
+    ).sort({ username: 1 }).toArray();
+
+    return users.map(user => ({
+        id: user._id.toString(),
+        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        isActive: user.isActive,
+        createdAt: user.createdAt
+    }));
+}
+
+// Permanently delete a user account by MongoDB ID.
+async function deleteUser(id) {
+    const { ObjectId } = require('mongodb');
+
+    if (!ObjectId.isValid(id)) {
+        return false;
+    }
+
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
+    const result = await collection.deleteOne({
+        _id: new ObjectId(id)
+    });
+
+    return result.deletedCount === 1;
+}
+// Update an existing user's account information.
+async function updateUser(id, userData) {
+    const { ObjectId } = require('mongodb');
+
+    if (!ObjectId.isValid(id)) {
+        return false;
+    }
+
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
+    const result = await collection.updateOne(
+        { _id: new ObjectId(id) },
+        {
+            $set: {
+                username: userData.username.trim(),
+                firstName: userData.firstName.trim(),
+                lastName: userData.lastName.trim(),
+                role: userData.role,
+                updatedAt: new Date()
+            }
+        }
+    );
+
+    return result.matchedCount === 1;
+}
+
+// Reset an existing user's password.
+async function resetPassword(id, password) {
+    const { ObjectId } = require('mongodb');
+
+    if (!ObjectId.isValid(id)) {
+        return false;
+    }
+
+    const db = getDatabase();
+    const collection = db.collection(COLLECTION);
+
+    // Hash the new password before storing it.
+    const passwordHash = await bcrypt.hash(
+        password,
+        SALT_ROUNDS
+    );
+
+    const result = await collection.updateOne(
+        { _id: new ObjectId(id) },
+        {
+            $set: {
+                passwordHash,
+                updatedAt: new Date()
+            }
+        }
+    );
+
+    return result.matchedCount === 1;
+}
+
 // Export user model functions
 module.exports = {
     ensureUserIndexes,
     getUserByUsername,
     getUserById,
     createUser,
-    verifyPassword
+    verifyPassword,
+    getAllUsers,
+    deleteUser,
+    updateUser,
+    resetPassword
 };

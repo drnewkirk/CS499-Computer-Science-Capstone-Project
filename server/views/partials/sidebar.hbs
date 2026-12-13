@@ -1,0 +1,33 @@
+<aside class="sidebar">
+
+    <p class="sidebar-heading">Administration</p>
+
+    <nav class="sidebar-nav">
+
+        <a href="/admin/"
+           class="{{#if activeDashboard}}active{{/if}}">
+            Dashboard
+        </a>
+
+        <a href="/admin/users"
+           class="{{#if activeUsers}}active{{/if}}">
+            Users
+        </a>
+
+        <a href="/admin/inventory"
+           class="{{#if activeInventory}}active{{/if}}">
+            Inventory
+        </a>
+
+        {{!-- TODO: Implement server information page with API version,
+             server uptime, database connectivity, and system diagnostics.
+             <a href="/admin/server">Server</a>
+        --}}
+
+    </nav>
+
+    <button id="logoutButton" class="logout-button">
+        Logout
+    </button>
+
+</aside>
