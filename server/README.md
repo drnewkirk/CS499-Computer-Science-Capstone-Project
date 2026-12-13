@@ -29,11 +29,11 @@ The server includes a browser-based administration interface for managing invent
 
 ### Administrator Login
 
-![Administrator Login](screenshots/login.png)
+![Administrator Login](../screenshots/login.png)
 
 ### Administration Dashboard
 
-![Administration Dashboard](screenshots/dashboard.png)
+![Administration Dashboard](../screenshots/dashboard.png)
 
 The administration interface uses Handlebars templates, reusable layouts, shared JavaScript utilities, and a responsive dark theme consistent with the Android application.
 
