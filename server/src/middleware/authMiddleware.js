@@ -46,6 +46,8 @@ async function authenticateToken(req, res, next) {
         req.user = {
             id: user._id.toString(),
             username: user.username,
+            firstName: user.firstName,
+            lastName: user.lastName,
             role: user.role
         };
 

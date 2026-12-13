@@ -1,0 +1,298 @@
+<div class="page-header">
+    <div>
+        <h2>User Management</h2>
+        <p class="page-description">
+            Manage registered user accounts
+        </p>
+    </div>
+
+    <button id="addUserButton" class="action-button">
+        + Add User
+    </button>
+</div>
+
+<section class="dashboard-panel">
+
+    <div class="table-container">
+
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>Username</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody id="usersTableBody"></tbody>
+        </table>
+
+    </div>
+
+    <p id="usersError" class="error-message" role="alert"></p>
+
+</section>
+
+<dialog id="addUserDialog" class="modal">
+
+    <h2>Add User</h2>
+    <p class="modal-description">
+        Create a new inventory user account.
+    </p>
+
+    <form id="addUserForm" method="post">
+
+        <div class="form-group">
+            <label for="newUsername">Username</label>
+            <input type="text"
+                   id="newUsername"
+                   minlength="3"
+                   maxlength="50"
+                   autocomplete="off"
+                   required>
+        </div>
+
+        <div class="form-row">
+
+            <div class="form-group">
+                <label for="newFirstName">First Name</label>
+                <input type="text"
+                       id="newFirstName"
+                       maxlength="50">
+            </div>
+
+            <div class="form-group">
+                <label for="newLastName">Last Name</label>
+                <input type="text"
+                       id="newLastName"
+                       maxlength="50">
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label for="newPassword">Password</label>
+            <input type="password"
+                   id="newPassword"
+                   minlength="8"
+                   autocomplete="new-password"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password"
+                   id="confirmPassword"
+                   autocomplete="new-password"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="newRole">Role</label>
+
+            <select id="newRole">
+                <option value="user">Standard User</option>
+                <option value="admin">Administrator</option>
+            </select>
+        </div>
+
+        <p id="addUserError"
+           class="error-message"
+           role="alert"></p>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    id="cancelAddUser"
+                    data-close-dialog="addUserDialog"
+                    class="secondary-button">
+                Cancel
+            </button>
+
+            <button type="submit" id="createUserButton">
+                Create User
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<dialog id="deleteUserDialog" class="modal">
+
+    <h2>Delete User</h2>
+
+    <p class="modal-description">
+        Are you sure you want to delete the following account?
+    </p>
+
+    <div class="delete-user-details">
+        <strong id="deleteUsername"></strong>
+        <span id="deleteFullName"></span>
+    </div>
+
+    <p class="delete-warning">
+        This action is permanent and cannot be undone.
+    </p>
+
+    <p id="deleteUserError"
+       class="error-message"
+       role="alert"></p>
+
+    <div class="modal-actions">
+
+        <button type="button"
+                id="cancelDeleteUser"
+                data-close-dialog="deleteUserDialog"
+                class="secondary-button">
+            Cancel
+        </button>
+
+        <button type="button"
+                id="confirmDeleteUser"
+                class="danger-button">
+            Delete User
+        </button>
+
+    </div>
+
+</dialog>
+<dialog id="editUserDialog" class="modal">
+
+    <h2>Edit User</h2>
+
+    <p class="modal-description">
+        Modify existing user account information.
+    </p>
+
+    <form id="editUserForm" method="post">
+
+        <div class="form-group">
+            <label for="editUsername">Username</label>
+            <input type="text"
+                   id="editUsername"
+                   minlength="3"
+                   maxlength="50"
+                   autocomplete="off"
+                   required>
+        </div>
+
+        <div class="form-row">
+
+            <div class="form-group">
+                <label for="editFirstName">First Name</label>
+                <input type="text"
+                       id="editFirstName"
+                       maxlength="50">
+            </div>
+
+            <div class="form-group">
+                <label for="editLastName">Last Name</label>
+                <input type="text"
+                       id="editLastName"
+                       maxlength="50">
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label for="editRole">Role</label>
+
+            <select id="editRole">
+                <option value="user">Standard User</option>
+                <option value="admin">Administrator</option>
+            </select>
+
+            <p id="editRoleNote" class="field-note" hidden>
+                You cannot change your own administrator role.
+            </p>
+        </div>
+
+        <p id="editUserError"
+           class="error-message"
+           role="alert"></p>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    id="cancelEditUser"
+                    data-close-dialog="editUserDialog"
+                    class="secondary-button">
+                Cancel
+            </button>
+
+            <button type="submit" id="saveUserButton">
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<dialog id="resetPasswordDialog" class="modal">
+
+    <h2>Reset Password</h2>
+
+    <p class="modal-description">
+        Set a new password for the selected account.
+    </p>
+
+    <div class="delete-user-details">
+        <strong id="resetUsername"></strong>
+        <span id="resetFullName"></span>
+    </div>
+
+    <form id="resetPasswordForm" method="post">
+
+        <div class="form-group">
+            <label for="resetPassword">New Password</label>
+            <input type="password"
+                   id="resetPassword"
+                   minlength="8"
+                   autocomplete="new-password"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="resetConfirmPassword">
+                Confirm Password
+            </label>
+
+            <input type="password"
+                   id="resetConfirmPassword"
+                   autocomplete="new-password"
+                   required>
+
+            <p class="field-note">
+                Password must contain at least 8 characters.
+            </p>
+        </div>
+
+        <p id="resetPasswordError"
+           class="error-message"
+           role="alert"></p>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    id="cancelResetPassword"
+                    data-close-dialog="resetPasswordDialog"
+                    class="secondary-button">
+                Cancel
+            </button>
+
+            <button type="submit" id="resetPasswordButton">
+                Reset Password
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>

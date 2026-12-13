@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{title}} | Warehouse Inventory</title>
+
+    <link rel="stylesheet" href="/admin/css/style.css">
+</head>
+
+<body>
+
+<div id="dashboardContent" hidden>
+
+    {{> header}}
+
+    <div class="dashboard-layout">
+
+        {{> sidebar}}
+
+        <main class="dashboard-main">
+            {{{body}}}
+        </main>
+
+    </div>
+
+</div>
+
+<script src="/admin/js/common.js"></script>
+
+{{#if pageScript}}
+    <script src="/admin/js/{{pageScript}}"></script>
+{{/if}}
+
+</body>
+</html>
