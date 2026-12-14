@@ -143,13 +143,13 @@ The web administration interface provides centralized management of inventory an
 #### Administrator Login
 
 <p align="center">
-  <img src="./server/screenshots/login.webp" width="900" alt="Administrator Login">
+  <img src="/Screenshots/login.png" width="900" alt="Administrator Login">
 </p>
 
 #### Administration Dashboard
 
 <p align="center">
-  <img src="./server/screenshots/dashboard.webp" width="900" alt="Administration Dashboard">
+  <img src="Screenshots/dashboard.png" width="900" alt="Administration Dashboard">
 </p>
 
 
